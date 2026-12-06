@@ -31,7 +31,7 @@ IOS = {
 }
 # Games Apple has approved and released; the App Store badge shows only for these.
 # Run `python3 _src/check_stores.py` to see which games are public on each store.
-IOS_LIVE = {'sky-hop'}
+IOS_LIVE = {'sky-hop', 'sudoku', 'park-out', 'water-sort', 'tangle-out', 'tile-trio'}
 
 
 def _from_md(app, lang):
