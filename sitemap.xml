@@ -68,4 +68,40 @@
   <url><loc>https://namlabs.dev/water-sort/privacy-policy.html</loc><lastmod>2026-10-10</lastmod></url>
   <url><loc>https://namlabs.dev/youtube-tools/privacy-policy.html</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://namlabs.dev/youtube-tools/terms.html</loc><lastmod>2026-10-24</lastmod></url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/queue/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/cache/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/flash-sale/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/payment-idempotency/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/leaderboard/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/short-id/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/sharding/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://namlabs.dev/case-studies/realtime-chat/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
 </urlset>
