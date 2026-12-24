@@ -142,7 +142,7 @@ function drawTool(focus) {
   const t = document.getElementById('tool');
   if (!t) return;
   if (!quiz) newQuiz();
-  t.innerHTML = `<b class="q">${ip(quiz.addr)}/${quiz.p}</b><form id="sf">${['Địa chỉ mạng', 'Broadcast', 'Số host dùng được'].map((l, i) => `<label for="s${i}">${l}<input id="s${i}" inputmode="${i < 2 ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(quiz.v[i])}"></label>`).join('')}</form><button class="btn" form="sf">Kiểm tra</button> <button class="btn alt" type="button" id="nq">Câu khác</button><p id="msg" role="status"></p><p class="meta">Đúng ${quiz.ok} trên ${quiz.n} câu trong lần học này.</p>`;
+  t.innerHTML = `<b class="q">${ip(quiz.addr)}/${quiz.p}</b><form id="sf">${['Địa chỉ mạng', 'Broadcast', 'Số máy dùng được'].map((l, i) => `<label for="s${i}">${l}<input id="s${i}" inputmode="${i < 2 ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(quiz.v[i])}"></label>`).join('')}</form><button class="btn" form="sf">Kiểm tra</button> <button class="btn alt" type="button" id="nq">Câu khác</button><p id="msg" role="status"></p><p class="meta">Đúng ${quiz.ok} trên ${quiz.n} câu trong lần học này.</p>`;
   const form = t.querySelector('form'), msg = t.querySelector('#msg');
   form.oninput = () => { quiz.v = [0, 1, 2].map(i => form[`s${i}`].value); };
   form.onsubmit = e => {
@@ -152,13 +152,14 @@ function drawTool(focus) {
     if (!quiz.shown) { quiz.shown = true; quiz.n++; if (good.every(Boolean)) quiz.ok++; }
     const pos = quiz.p > 24 ? 4 : 3, oct = +s.mask.split('.')[pos - 1];
     const size = 256 - oct, val = (quiz.addr >>> (pos === 4 ? 0 : 8)) & 255, from = val - val % size;
-    msg.textContent = `${good.every(Boolean) ? 'Đúng cả ba.' : 'Chưa đúng: ' + ['địa chỉ mạng', 'broadcast', 'số host'].filter((_, i) => !good[i]).join(', ') + '.'}
-1. /${quiz.p} = ${pos === 4 ? '8 + 8 + 8' : '8 + 8'} + ${quiz.p - (pos - 1) * 8}, nên đếm lô ở octet thứ ${pos}. Mask là ${s.mask}.
-2. Độ dài lô: 256 - ${oct} = ${size}.
-3. Octet thứ ${pos} là ${val}, nằm trong lô từ ${from} đến ${from + size - 1}.
-4. Địa chỉ mạng là số đầu lô: ${s.network}.
-5. Broadcast là số cuối lô: ${from} + ${size} - 1 = ${from + size - 1}, được ${s.broadcast}.
-6. Số host: phần host có 32 - ${quiz.p} = ${32 - quiz.p} bit, có ${+s.hosts + 2} địa chỉ, trừ 2 còn ${s.hosts}.`;
+    msg.textContent = `${good.every(Boolean) ? 'Đúng cả ba.' : 'Chưa đúng: ' + ['địa chỉ mạng', 'broadcast', 'số máy'].filter((_, i) => !good[i]).join(', ') + '.'}
+${pos === 4
+  ? `1. /24 là 256 căn. Từ /24 tới /${quiz.p} chia đôi ${quiz.p - 24} lần.\n2. Mỗi khu còn ${size} căn.`
+  : `1. /${quiz.p} = 8 + 8 + ${quiz.p - 16}, nên đếm khu ở octet thứ ba. Mask là ${s.mask}.\n2. Bước nhảy: 256 - ${oct} = ${size}.`}
+3. ${pos === 4 ? 'Nhà số' : 'Octet thứ ba là'} ${val} nằm trong khu từ ${from} đến ${from + size - 1}.
+4. Địa chỉ mạng là số đầu khu: ${s.network}.
+5. Broadcast là số cuối khu: ${from} + ${size} - 1 = ${from + size - 1}, được ${s.broadcast}.
+6. Số máy: ${pos === 4 ? '' : `phần host có 32 - ${quiz.p} = ${32 - quiz.p} bit, tức là `}${+s.hosts + 2} địa chỉ, trừ 2 còn ${s.hosts}.`;
     t.querySelector('.meta').textContent = `Đúng ${quiz.ok} trên ${quiz.n} câu trong lần học này.`;
   };
   t.querySelector('#nq').onclick = () => { newQuiz(); drawTool(true); };

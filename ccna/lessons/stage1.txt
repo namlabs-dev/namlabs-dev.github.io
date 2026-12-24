@@ -455,67 +455,78 @@ Hai dải đặc biệt nên biết mặt:
 = Máy không xin được địa chỉ từ DHCP server, là máy chủ chuyên cấp địa chỉ.
 
 # 7 | Chia subnet từng bước | 75 | Mục 1.3
-Bài này dùng lại hai thứ của bài 6: bảng 128, 64, 32, 16, 8, 4, 2, 1 và cách đổi /26 ra mask. Nếu chưa tự làm được hai thứ đó, hãy quay lại bài 6 trước.
+Hãy quên hết các từ khó. Bài này chỉ có hai việc: **xem mỗi khu phố có mấy căn nhà, rồi tìm số nhà nằm trong khu nào.**
 
-## Chia subnet là gì, chia để làm gì?
-Bạn có mạng `192.168.10.0/24`, tức là 256 địa chỉ, từ số 0 đến số 255. Công ty có phòng kế toán, phòng kỹ thuật và khách. Để chung thì ai cũng thấy nhau. Bạn muốn **cắt mạng lớn thành nhiều mạng nhỏ**. Mỗi mạng nhỏ gọi là một **subnet**.
+## Một con phố có 256 căn nhà
+Các căn nhà đánh số từ 0 đến 255. Phố dài quá nên người ta cắt thành 4 khu bằng nhau, mỗi khu 64 căn:
 
-Hãy tưởng tượng một thửa đất dài 256 mét. Cắt đôi thì mỗi lô 128 mét. Cắt đôi lần nữa thì mỗi lô 64 mét. Chia subnet đúng là như vậy: **mỗi lần cắt đôi, số sau dấu / tăng thêm 1**.
+| Khu | Từ nhà số | Đến nhà số |
+|---|---|---|
+| A | 0 | 63 |
+| B | 64 | 127 |
+| C | 128 | 191 |
+| D | 192 | 255 |
 
-| Prefix | Cắt đôi mấy lần | Số lô | Mỗi lô có mấy địa chỉ |
-|---|---|---|---|
-| /24 | 0 | 1 | 256 |
-| /25 | 1 | 2 | 128 |
-| /26 | 2 | 4 | 64 |
-| /27 | 3 | 8 | 32 |
-| /28 | 4 | 16 | 16 |
-| /29 | 5 | 32 | 8 |
-| /30 | 6 | 64 | 4 |
+Khu A có 64 căn nhưng kết thúc ở 63, vì đếm từ 0. Khu sau bắt đầu ở số kế tiếp là 64. Cứ cộng thêm 64 là ra đầu khu tiếp theo: 0, 64, 128, 192.
 
-"Prefix" là tên gọi của số sau dấu /. Cột cuối chỉ là chia đôi liên tục. Đây là bảng quan trọng nhất bài.
+**Nhà số 100 ở khu nào?** Số 100 nằm giữa 64 và 127, nên ở khu B. Bạn vừa chia subnet xong.
 
-## Cắt /26 thì các lô nằm ở đâu?
-Mỗi lô dài 64, nên lô đầu bắt đầu ở 0, lô sau cộng thêm 64:
+## Đề thi hỏi đúng câu đó
+Đề viết: máy `192.168.10.100/26` thuộc mạng nào?
+- `192.168.10` là tên phố, giữ nguyên.
+- `100` là số nhà.
+- `/26` cho biết mỗi khu có 64 căn.
 
-| Lô | Số đầu lô: địa chỉ mạng | Gán cho máy | Số cuối lô: broadcast |
-|---|---|---|---|
-| 1 | 0 | 1 đến 62 | 63 |
-| 2 | 64 | 65 đến 126 | 127 |
-| 3 | 128 | 129 đến 190 | 191 |
-| 4 | 192 | 193 đến 254 | 255 |
+Số 100 ở khu B, từ 64 đến 127. Giờ chỉ việc gọi tên cho đúng:
+- **Địa chỉ mạng** là số đầu khu: `192.168.10.64`.
+- **Broadcast** là số cuối khu: `192.168.10.127`.
+- **Các máy** dùng những số ở giữa: 65 đến 126. Có 64 - 2 = 62 máy, vì số đầu và số cuối không gán cho máy nào.
 
-Nhìn kỹ dòng 1. Lô sau bắt đầu ở 64, nên lô này kết thúc ở 64 - 1 = 63. **Broadcast luôn là số ngay trước lô kế tiếp.**
+Mỗi khu như vậy gọi là một **subnet**. Người ta cắt ra để mỗi phòng ban dùng một khu riêng, không lẫn vào nhau.
 
-Giống như bài 6, số đầu và số cuối không gán cho máy, nên mỗi lô dùng được 64 - 2 = **62** máy.
+## Sao biết /26 là 64 căn?
+Số sau dấu / gọi là **prefix**. Bắt đầu từ /24 là cả phố, 256 căn. Mỗi lần prefix tăng 1 thì khu bị **cắt đôi**:
 
-## Dạng bài hay gặp nhất
-Đề: máy `192.168.10.77/27` **nằm ở mạng nào?** Nói theo thửa đất: mỗi lô dài bao nhiêu, và số 77 rơi vào lô nào?
+| Prefix | Mỗi khu có mấy căn | Phố có mấy khu |
+|---|---|---|
+| /24 | 256 | 1 |
+| /25 | 128 | 2 |
+| /26 | 64 | 4 |
+| /27 | 32 | 8 |
+| /28 | 16 | 16 |
+| /29 | 8 | 32 |
+| /30 | 4 | 64 |
 
-**Bước 1. Tìm độ dài lô.** Tra bảng trên, /27 có lô dài **32**. Độ dài này hay được gọi là **bước nhảy**.
+Không cần học thuộc. Quên thì viết lại từ /24 = 256 rồi chia đôi dần xuống.
 
-**Bước 2. Viết các số đầu lô.** Bắt đầu từ 0, cộng 32 mãi: 0, 32, 64, 96, 128... Dừng khi vượt quá 77.
+## Làm một bài từ đầu đến cuối
+Đề: máy `192.168.10.77/27`.
+1. **Mỗi khu mấy căn?** /24 là 256, /25 là 128, /26 là 64, /27 là **32**.
+2. **Các khu bắt đầu ở đâu?** Cộng 32 mãi: 0, 32, 64, 96. Dừng vì đã vượt quá 77.
+3. **Số 77 ở khu nào?** Giữa 64 và 96, nên ở khu bắt đầu từ **64**. Địa chỉ mạng là `192.168.10.64`.
+4. **Khu đó kết thúc ở đâu?** Khu sau bắt đầu ở 96, nên khu này kết thúc ở 96 - 1 = **95**. Broadcast là `192.168.10.95`.
+5. **Các máy?** Từ 65 đến 94, có 32 - 2 = **30** máy.
 
-**Bước 3. Tìm lô chứa 77.** Số 77 lớn hơn 64 và nhỏ hơn 96. Vậy nó nằm trong lô bắt đầu ở 64. Địa chỉ mạng là **192.168.10.64**.
-
-**Bước 4. Tìm broadcast.** Lô kế tiếp bắt đầu ở 96. Lùi lại 1: 96 - 1 = 95. Broadcast là **192.168.10.95**.
-
-**Bước 5. Tìm các máy.** Ở giữa hai số đó: từ **65** đến **94**. Số máy là 32 - 2 = **30**.
-
-Làm lại với đề khác: `192.168.5.130/28`.
-1. /28 có lô dài 16.
-2. Các số đầu lô: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144.
+Bài nữa: `192.168.5.130/28`.
+1. Mỗi khu 16 căn.
+2. Các khu bắt đầu ở: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144.
 3. 130 nằm giữa 128 và 144. Mạng là `192.168.5.128`.
-4. Broadcast: 144 - 1 = 143, là `192.168.5.143`.
-5. Máy từ 129 đến 142, tất cả 16 - 2 = 14 máy.
+4. Khu kết thúc ở 144 - 1 = 143. Broadcast là `192.168.5.143`.
+5. Máy từ 129 đến 142, có 16 - 2 = 14 máy.
+
+## Luyện tập với /25 đến /30
+Dừng ở đây và luyện trước đã, mỗi ngày 10 phút. Bấm Kiểm tra sẽ thấy đủ các bước. Cứ dùng giấy bút, chưa cần nhanh. **Các phần bên dưới để dành** cho tới khi bạn làm đúng 10 câu.
+
+!subnet
 
 ## Nếu đề cho mask thay vì /27
-Bạn sẽ thấy sách ghi: **bước nhảy = 256 - số trong mask**. Ví dụ mask `255.255.255.224` thì 256 - 224 = 32. Vì sao lại trừ như vậy?
+Bạn sẽ thấy sách ghi: **bước nhảy = 256 - số trong mask**. "Bước nhảy" chính là số căn trong mỗi khu. Ví dụ mask `255.255.255.224` thì 256 - 224 = 32. Vì sao lại trừ như vậy?
 
-Mask 224 là `11100000`: 3 bit mạng, 5 bit host. Nếu bật cả 5 bit host thì cộng thêm được 16 + 8 + 4 + 2 + 1 = 31. Vậy mỗi lô có các số từ 0 đến 31, tức là **32 số**. Mà 224 + 32 = 256, nên lấy 256 trừ 224 ra đúng độ dài lô.
+Mask 224 là `11100000`: 3 bit mạng, 5 bit host. Nếu bật cả 5 bit host thì cộng thêm được 16 + 8 + 4 + 2 + 1 = 31. Vậy mỗi khu có 32 căn, đánh số từ 0 đến 31. Mà 224 + 32 = 256, nên lấy 256 trừ 224 ra đúng số căn mỗi khu.
 
-Ghép lại thành một bảng. Bạn chỉ cần nhớ cột độ dài lô, hai cột sau tự tính ra được:
+Ghép lại thành một bảng. Bạn chỉ cần nhớ cột số căn mỗi khu, hai cột sau tự tính ra được:
 
-| Prefix | Độ dài lô | Octet cuối của mask: 256 - độ dài lô | Số máy: độ dài lô - 2 |
+| Prefix | Số căn mỗi khu | Octet cuối của mask: 256 - số căn mỗi khu | Số máy: số căn mỗi khu - 2 |
 |---|---|---|---|
 | /25 | 128 | 128 | 126 |
 | /26 | 64 | 192 | 62 |
@@ -533,45 +544,40 @@ Phần này để hiểu tận gốc, đọc lướt lần đầu cũng được
 | Phần host toàn 0: địa chỉ mạng | `010` | `00000` | 64 |
 | Phần host toàn 1: broadcast | `010` | `11111` | 64 + 31 = 95 |
 
-Kết quả 64 và 95 giống hệt cách đếm lô ở trên. Đếm lô chỉ là cách làm nhanh của phép tính này.
+Kết quả 64 và 95 giống hệt cách đếm khu ở trên. Đếm khu chỉ là cách làm nhanh của phép tính này.
 
 ## Chọn prefix theo số máy
-Đề: phòng có **50 máy**, dùng lô nào vừa nhất?
+Đề: phòng có **50 máy**, dùng khu nào vừa nhất?
 1. Cộng thêm 2 cho địa chỉ mạng và broadcast: 50 + 2 = 52.
-2. Tìm lô nhỏ nhất chứa được 52: lô 32 thì thiếu, lô 64 thì đủ.
-3. Lô 64 là **/26**.
-
-## Luyện tập với /25 đến /30
-Dừng ở đây và luyện trước đã. Mỗi ngày 10 phút. Sai cũng không sao, bấm Kiểm tra sẽ thấy đủ các bước. Lúc đầu cứ dùng giấy bút, sau này mới tập cho nhanh.
-
-!subnet
+2. Tìm khu nhỏ nhất chứa được 52: khu 32 thì thiếu, khu 64 thì đủ.
+3. Khu 64 là **/26**.
 
 ## Khi prefix nhỏ hơn /24
-Chỉ đọc phần này khi đã làm đúng 10 câu ở trên. Cách làm **không đổi**, chỉ là đếm lô ở **octet thứ ba** thay vì octet thứ tư.
+Cách làm **không đổi**, chỉ là đếm khu ở **octet thứ ba** thay vì octet thứ tư.
 
 Đề: `172.16.45.200/20`.
-1. Tách 20 = 8 + 8 + **4**. Hai octet đầu đầy, octet thứ ba có 4 bit mạng. Vậy ta đếm lô ở octet thứ ba.
+1. Tách 20 = 8 + 8 + **4**. Hai octet đầu đầy, octet thứ ba có 4 bit mạng. Vậy ta đếm khu ở octet thứ ba.
 2. 4 bit 1 là 128 + 64 + 32 + 16 = 240. Bước nhảy là 256 - 240 = **16**.
-3. Các số đầu lô: 0, 16, 32, 48. Octet thứ ba của đề là 45, nằm giữa 32 và 48.
+3. Các số đầu khu: 0, 16, 32, 48. Octet thứ ba của đề là 45, nằm giữa 32 và 48.
 4. Mạng: octet thứ ba là 32, octet thứ tư về 0. Được `172.16.32.0`.
 5. Broadcast: octet thứ ba là 48 - 1 = 47, octet thứ tư là 255. Được `172.16.47.255`.
 
 Số máy: phần host có 32 - 20 = 12 bit. Nhân đôi 12 lần được 4096, trừ 2 còn **4094**.
 
-> Ở mạng này, `172.16.33.0` và `172.16.40.255` là địa chỉ máy bình thường, vì chúng nằm giữa lô. Đuôi .0 hay .255 không phải lúc nào cũng là địa chỉ mạng hay broadcast.
+> Ở mạng này, `172.16.33.0` và `172.16.40.255` là địa chỉ máy bình thường, vì chúng nằm giữa khu. Đuôi .0 hay .255 không phải lúc nào cũng là địa chỉ mạng hay broadcast.
 
 Hai trường hợp riêng: **/31** có đúng 2 địa chỉ, dùng cho dây nối hai router và cả 2 đều dùng được. **/32** chỉ có một địa chỉ, dùng để chỉ đúng một máy.
 
-? Cắt mạng /24 thành /26 thì được mấy lô, mỗi lô bao nhiêu địa chỉ?
-= 4 lô, mỗi lô 64 địa chỉ, dùng được 62 máy.
+? Cắt mạng /24 thành /26 thì được mấy khu, mỗi khu bao nhiêu địa chỉ?
+= 4 khu, mỗi khu 64 địa chỉ, dùng được 62 máy.
 ? 192.168.10.77/27: địa chỉ mạng, broadcast, số máy?
-= Lô dài 32: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.
+= Mỗi khu 32 căn: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.
 ? 192.168.1.200/26 thuộc mạng nào?
-= Lô dài 64: 0, 64, 128, 192. 200 nằm trong lô bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.
+= Mỗi khu 64 căn: 0, 64, 128, 192. 200 nằm trong khu bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.
 ? Bước nhảy tính từ mask thế nào?
 = 256 trừ số trong mask ở octet bị cắt. Mask 224 thì 256 - 224 = 32.
 ? Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?
-= /26. 50 + 2 = 52, lô 32 thiếu, lô 64 đủ.
+= /26. 50 + 2 = 52, khu 32 thiếu, khu 64 đủ.
 ? 172.16.45.200/20 thuộc mạng nào?
 = 172.16.32.0/20. Đếm ở octet thứ ba, bước nhảy 16, số 45 nằm giữa 32 và 48.
 ? /30 có mấy máy dùng được, thường dùng ở đâu?

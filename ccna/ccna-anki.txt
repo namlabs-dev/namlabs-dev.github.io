@@ -35,11 +35,11 @@ Chạy lệnh show khi đang ở chế độ cấu hình thì thêm gì phía tr
 8. Mạng /24 gán được cho bao nhiêu máy, vì sao?	254. Phần host có 8 bit nên có 256 địa chỉ, bỏ địa chỉ mạng và địa chỉ broadcast.	bai-06
 9. Ba dải địa chỉ private?	10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.	bai-06
 10. Máy có IP 169.254.x.x nói lên điều gì?	Máy không xin được địa chỉ từ DHCP server, là máy chủ chuyên cấp địa chỉ.	bai-06
-Cắt mạng /24 thành /26 thì được mấy lô, mỗi lô bao nhiêu địa chỉ?	4 lô, mỗi lô 64 địa chỉ, dùng được 62 máy.	bai-07
-192.168.10.77/27: địa chỉ mạng, broadcast, số máy?	Lô dài 32: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.	bai-07
-192.168.1.200/26 thuộc mạng nào?	Lô dài 64: 0, 64, 128, 192. 200 nằm trong lô bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.	bai-07
+Cắt mạng /24 thành /26 thì được mấy khu, mỗi khu bao nhiêu địa chỉ?	4 khu, mỗi khu 64 địa chỉ, dùng được 62 máy.	bai-07
+192.168.10.77/27: địa chỉ mạng, broadcast, số máy?	Mỗi khu 32 căn: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.	bai-07
+192.168.1.200/26 thuộc mạng nào?	Mỗi khu 64 căn: 0, 64, 128, 192. 200 nằm trong khu bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.	bai-07
 Bước nhảy tính từ mask thế nào?	256 trừ số trong mask ở octet bị cắt. Mask 224 thì 256 - 224 = 32.	bai-07
-Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?	/26. 50 + 2 = 52, lô 32 thiếu, lô 64 đủ.	bai-07
+Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?	/26. 50 + 2 = 52, khu 32 thiếu, khu 64 đủ.	bai-07
 172.16.45.200/20 thuộc mạng nào?	172.16.32.0/20. Đếm ở octet thứ ba, bước nhảy 16, số 45 nằm giữa 32 và 48.	bai-07
 /30 có mấy máy dùng được, thường dùng ở đâu?	2 máy, cho dây nối giữa hai router.	bai-07
 Vì sao VLSM cấp mạng lớn trước?	Để các ranh giới luôn khớp bước nhảy và không bị chồng lấn, đỡ lãng phí.	bai-08
