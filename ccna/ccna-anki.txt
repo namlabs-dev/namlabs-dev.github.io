@@ -25,16 +25,23 @@ running-config và startup-config khác nhau thế nào?	running ở RAM, đang 
 Lệnh xem nhanh IP và trạng thái mọi cổng?	show ip interface brief	bai-05
 Vừa đặt IP cho cổng router mà cổng vẫn tắt, thiếu lệnh gì?	no shutdown	bai-05
 Chạy lệnh show khi đang ở chế độ cấu hình thì thêm gì phía trước?	do	bai-05
-/24 tương đương mask nào, có bao nhiêu host?	255.255.255.0, 254 host.	bai-06
-Ba dải địa chỉ private?	10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.	bai-06
-Đổi 77 sang nhị phân.	01001101 (64 + 8 + 4 + 1).	bai-06
-Máy có IP 169.254.x.x nói lên điều gì?	Máy không xin được địa chỉ từ DHCP server.	bai-06
-Vì sao phải trừ 2 khi tính số host?	Bỏ địa chỉ mạng và địa chỉ broadcast.	bai-06
-192.168.10.77/27: địa chỉ mạng, broadcast, số host?	Mạng 192.168.10.64, broadcast 192.168.10.95, 30 host.	bai-07
-Bước nhảy tính thế nào?	256 trừ octet của mask tại vị trí ranh giới.	bai-07
-Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?	/26, có 62 host.	bai-07
-172.16.45.200/20 thuộc mạng nào?	172.16.32.0/20.	bai-07
-/30 có mấy host dùng được, thường dùng ở đâu?	2 host, cho đường nối điểm - điểm giữa hai router.	bai-07
+1. Đổi 00001010 sang số thường.	10. Bật ở 8 và 2, nên 8 + 2 = 10.	bai-06
+2. Đổi 10 sang nhị phân.	00001010. Dùng 8, còn 2. Dùng 2, còn 0.	bai-06
+3. Đổi 168 sang nhị phân.	10101000. Dùng 128, còn 40. Dùng 32, còn 8. Dùng 8, còn 0.	bai-06
+4. Đổi 200 sang nhị phân.	11001000. Dùng 128, còn 72. Dùng 64, còn 8. Dùng 8, còn 0.	bai-06
+5. Vì sao mỗi số trong địa chỉ IP không vượt quá 255?	Vì mỗi số có 8 bit, bật hết cả 8 thì được 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255.	bai-06
+6. /24 nghĩa là gì, viết thành mask thế nào?	24 bit đầu là phần mạng, 8 bit còn lại là phần host. Mask là 255.255.255.0.	bai-06
+7. /27 viết thành mask thế nào?	27 = 8 + 8 + 8 + 3. Octet cuối có 3 bit 1: 128 + 64 + 32 = 224. Mask là 255.255.255.224.	bai-06
+8. Mạng /24 gán được cho bao nhiêu máy, vì sao?	254. Phần host có 8 bit nên có 256 địa chỉ, bỏ địa chỉ mạng và địa chỉ broadcast.	bai-06
+9. Ba dải địa chỉ private?	10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.	bai-06
+10. Máy có IP 169.254.x.x nói lên điều gì?	Máy không xin được địa chỉ từ DHCP server, là máy chủ chuyên cấp địa chỉ.	bai-06
+Cắt mạng /24 thành /26 thì được mấy lô, mỗi lô bao nhiêu địa chỉ?	4 lô, mỗi lô 64 địa chỉ, dùng được 62 máy.	bai-07
+192.168.10.77/27: địa chỉ mạng, broadcast, số máy?	Lô dài 32: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.	bai-07
+192.168.1.200/26 thuộc mạng nào?	Lô dài 64: 0, 64, 128, 192. 200 nằm trong lô bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.	bai-07
+Bước nhảy tính từ mask thế nào?	256 trừ số trong mask ở octet bị cắt. Mask 224 thì 256 - 224 = 32.	bai-07
+Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?	/26. 50 + 2 = 52, lô 32 thiếu, lô 64 đủ.	bai-07
+172.16.45.200/20 thuộc mạng nào?	172.16.32.0/20. Đếm ở octet thứ ba, bước nhảy 16, số 45 nằm giữa 32 và 48.	bai-07
+/30 có mấy máy dùng được, thường dùng ở đâu?	2 máy, cho dây nối giữa hai router.	bai-07
 Vì sao VLSM cấp mạng lớn trước?	Để các ranh giới luôn khớp bước nhảy và không bị chồng lấn, đỡ lãng phí.	bai-08
 Ping được máy cùng mạng nhưng không ra ngoài. Kiểm tra gì trước?	Default gateway của máy.	bai-08
 Ping IP được, ping tên miền không được. Lỗi ở đâu?	DNS.	bai-08

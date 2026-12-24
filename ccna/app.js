@@ -87,6 +87,7 @@ function render(body) {
       i++;
       out.push(kind === 'net' ? net(a) : code(a));
     } else if (l.startsWith('## ')) { out.push(`<h2>${inline(l.slice(3))}</h2>`); i++; }
+    else if (l === '!bits') { out.push('<div class="tool" id="bits"></div>'); i++; }
     else if (l === '!subnet') { out.push('<div class="tool" id="tool"></div>'); i++; }
     else if (l.startsWith('|')) {
       const rows = take(/^\|/).filter(r => !/^\|[-|\s]+$/.test(r)).map(r => r.slice(1, -1).split('|').map(c => inline(c.trim())));
@@ -99,6 +100,29 @@ function render(body) {
   return out.join('');
 }
 
+// ---------- decimal to binary, step by step ----------
+function drawBits() {
+  const t = document.getElementById('bits');
+  if (!t) return;
+  t.innerHTML = '<label for="dec">Gõ một số từ 0 đến 255<input id="dec" inputmode="numeric" autocomplete="off" value="192"></label><div id="steps" aria-live="polite"></div>';
+  const input = t.querySelector('input'), out = t.querySelector('#steps');
+  const show = () => {
+    const v = input.value.trim();
+    if (!/^\d{1,3}$/.test(v) || +v > 255) { out.innerHTML = '<p>Hãy gõ một số nguyên từ 0 đến 255.</p>'; return; }
+    let left = +v, bits = '';
+    const used = [];
+    const rows = [128, 64, 32, 16, 8, 4, 2, 1].map(w => {
+      const had = left, on = left >= w;
+      if (on) { left -= w; used.push(w); }
+      bits += on ? 1 : 0;
+      return `<tr><td>${w}</td><td>${had}</td><td>${on ? 'Được' : 'Không'}</td><td><b>${on ? 1 : 0}</b></td><td>${on ? `${had} - ${w} = ${left}` : left}</td></tr>`;
+    }).join('');
+    out.innerHTML = `<div class="scroll"><table><thead><tr><th>Tờ tiền</th><th>Còn phải trả</th><th>Dùng được không?</th><th>Ghi</th><th>Sau đó còn</th></tr></thead><tbody>${rows}</tbody></table></div><p>Kết quả: <b>${+v}</b> là <code>${bits}</code>. Thử lại: ${used.length ? `${used.join(' + ')} = ${+v}` : 'không bật công tắc nào nên bằng 0'}.</p>`;
+  };
+  input.oninput = show;
+  show();
+}
+
 // ---------- subnet practice ----------
 const ip = n => [24, 16, 8, 0].map(s => (n >>> s) & 255).join('.');
 function solve(addr, p) {
@@ -109,7 +133,8 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const hot = window.claude?.hot;
 let quiz = null;
 function newQuiz() {
-  const p = rnd(1, 4) === 1 ? rnd(17, 23) : rnd(25, 30);
+  // /17-/23 only after 10 correct answers, once the basics are solid
+  const p = (quiz?.ok || 0) >= 10 && rnd(1, 3) === 1 ? rnd(17, 23) : rnd(25, 30);
   const [a, b] = [[10, rnd(0, 255)], [172, rnd(16, 31)], [192, 168]][rnd(0, 2)];
   quiz = { addr: ((a << 24) | (b << 16) | (rnd(0, 255) << 8) | rnd(1, 254)) >>> 0, p, v: ['', '', ''], ok: quiz?.ok || 0, n: quiz?.n || 0, shown: false };
 }
@@ -126,7 +151,14 @@ function drawTool(focus) {
     const good = want.map((w, i) => w === quiz.v[i].trim());
     if (!quiz.shown) { quiz.shown = true; quiz.n++; if (good.every(Boolean)) quiz.ok++; }
     const pos = quiz.p > 24 ? 4 : 3, oct = +s.mask.split('.')[pos - 1];
-    msg.textContent = `${good.every(Boolean) ? 'Đúng cả ba.' : 'Chưa đúng: ' + ['địa chỉ mạng', 'broadcast', 'số host'].filter((_, i) => !good[i]).join(', ') + '.'}\nMask ${s.mask}, bước nhảy ở octet thứ ${pos} là 256 - ${oct} = ${256 - oct}.\nMạng ${s.network}, broadcast ${s.broadcast}, ${s.hosts} host.`;
+    const size = 256 - oct, val = (quiz.addr >>> (pos === 4 ? 0 : 8)) & 255, from = val - val % size;
+    msg.textContent = `${good.every(Boolean) ? 'Đúng cả ba.' : 'Chưa đúng: ' + ['địa chỉ mạng', 'broadcast', 'số host'].filter((_, i) => !good[i]).join(', ') + '.'}
+1. /${quiz.p} = ${pos === 4 ? '8 + 8 + 8' : '8 + 8'} + ${quiz.p - (pos - 1) * 8}, nên đếm lô ở octet thứ ${pos}. Mask là ${s.mask}.
+2. Độ dài lô: 256 - ${oct} = ${size}.
+3. Octet thứ ${pos} là ${val}, nằm trong lô từ ${from} đến ${from + size - 1}.
+4. Địa chỉ mạng là số đầu lô: ${s.network}.
+5. Broadcast là số cuối lô: ${from} + ${size} - 1 = ${from + size - 1}, được ${s.broadcast}.
+6. Số host: phần host có 32 - ${quiz.p} = ${32 - quiz.p} bit, có ${+s.hosts + 2} địa chỉ, trừ 2 còn ${s.hosts}.`;
     t.querySelector('.meta').textContent = `Đúng ${quiz.ok} trên ${quiz.n} câu trong lần học này.`;
   };
   t.querySelector('#nq').onclick = () => { newQuiz(); drawTool(true); };
@@ -144,7 +176,7 @@ function home() {
 <div class="panel">${STAGES.map((s, i) => `<div><span>${s[0]}</span><nav aria-label="${s[0]}">${all.filter(l => l.stage === i).map(l => `<a class="port${isDone(l.no) ? ' done' : ''}" href="#bai-${l.no}" title="${esc(l.title)}" aria-label="Bài ${l.no}: ${esc(l.title)}${isDone(l.no) ? ', đã học' : ''}">${l.no}</a>`).join('')}</nav></div>`).join('')}</div>
 <p class="note">Đã học ${done.length} trên ${all.length} bài. Tiến độ lưu trên trình duyệt này.</p></div></header>
 <main class="w"><h2>Mỗi bài học theo bốn bước</h2>
-<ol><li>Đọc bài giảng, khoảng 30 đến 60 phút.</li><li>Tự gõ phần thực hành, đừng chỉ đọc lệnh.</li><li>Trả lời câu hỏi cuối bài trước khi mở đáp án.</li><li>Ôn thẻ Anki của các bài cũ 10 phút mỗi ngày.</li></ol>
+<ol><li>Đọc bài giảng, khoảng 30 đến 75 phút.</li><li>Tự gõ phần thực hành, đừng chỉ đọc lệnh.</li><li>Trả lời câu hỏi cuối bài trước khi mở đáp án.</li><li>Ôn thẻ Anki của các bài cũ 10 phút mỗi ngày.</li></ol>
 <h2>Lộ trình 14 tuần</h2>
 ${STAGES.map((s, i) => `<section class="stage"><div><h2>${s[0]}</h2><p><b>${s[1]}</b></p><p>${s[2]}</p></div><ol>${all.filter(l => l.stage === i).map(l => `<li><a href="#bai-${l.no}"><b>${l.no}</b>${esc(l.title)}<span>${isDone(l.no) ? 'Đã học' : l.min + ' phút'}</span></a></li>`).join('')}</ol></section>`).join('')}
 <section class="stage"><div><h2>Ôn thi</h2><p><b>Tuần 13–14</b></p><p>Biến kiến thức rời thành phản xạ.</p></div><ul>
@@ -169,6 +201,7 @@ function lesson(l) {
     catch { b.textContent = 'Không chép được, hãy bôi đen'; }
     setTimeout(() => { b.textContent = 'Sao chép'; }, 1800);
   };
+  drawBits();
   drawTool();
 }
 function route() {

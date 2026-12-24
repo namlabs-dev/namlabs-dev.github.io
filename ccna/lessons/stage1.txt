@@ -272,106 +272,310 @@ Dựng PC – switch – router. Cấu hình router như trên, đặt PC là `1
 ? Chạy lệnh show khi đang ở chế độ cấu hình thì thêm gì phía trước?
 = do
 
-# 6 | Địa chỉ IPv4 và hệ nhị phân | 50 | Mục 1.3
-Địa chỉ nhà gồm tên đường và số nhà. Địa chỉ IP cũng có hai phần: **phần mạng** (tên đường) và **phần host** (số nhà). **Subnet mask** cho biết ranh giới giữa hai phần nằm ở đâu.
+# 6 | Địa chỉ IPv4 và hệ nhị phân | 75 | Mục 1.3
+Bài này bắt đầu từ con số 0. Bạn chỉ cần biết cộng và trừ. Đọc chậm, lấy giấy bút làm theo từng ví dụ, và chỉ sang phần sau khi đã tự làm được phần trước.
 
-## Từ thập phân sang nhị phân
-IPv4 dài 32 bit, chia thành 4 nhóm 8 bit gọi là **octet**. Mỗi bit có giá trị cố định:
+## Bước 1: Địa chỉ IP là gì?
+Muốn gửi thư thì phải có địa chỉ nhà. Muốn gửi dữ liệu thì phải có **địa chỉ IP**. Một địa chỉ IPv4 trông như thế này: `192.168.1.10`.
 
-| 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
-|---|---|---|---|---|---|---|---|
-| 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+Nó gồm **4 số**, cách nhau bằng dấu chấm. Mỗi số nhỏ nhất là 0, lớn nhất là 255. Mỗi số như vậy gọi là một **octet**.
 
-Đổi số 192: 192 trừ 128 còn 64, trừ tiếp 64 còn 0. Bật bit 128 và 64, được `11000000`. Với số 77: 64 + 8 + 4 + 1, được `01001101`.
+Vì sao lại dừng ở 255 mà không phải 999? Vì máy tính không lưu số theo cách của chúng ta. Bước 2 và 3 sẽ trả lời câu này.
 
-## Subnet mask và prefix
-Mask gồm các bit 1 liền nhau rồi tới các bit 0. Bit 1 là phần mạng, bit 0 là phần host. `/24` nghĩa là 24 bit đầu thuộc phần mạng, tương đương `255.255.255.0`.
+## Bước 2: Máy tính chỉ có công tắc bật và tắt
+Bên trong máy tính chỉ có hai trạng thái: tắt là `0`, bật là `1`. Mỗi công tắc như vậy gọi là một **bit**. Cách viết số chỉ bằng 0 và 1 gọi là **hệ nhị phân**.
 
-Với `192.168.1.10/24`: mạng là `192.168.1`, host là `10`. Hai máy **cùng phần mạng** thì nói chuyện trực tiếp, **khác** thì phải qua router.
+Mỗi octet trong địa chỉ IP được lưu bằng **8 công tắc** xếp thành hàng. Mỗi công tắc mang sẵn một số điểm:
 
-Trong một octet, mask chỉ có thể là 9 giá trị:
+| Công tắc | thứ 1 | thứ 2 | thứ 3 | thứ 4 | thứ 5 | thứ 6 | thứ 7 | thứ 8 |
+|---|---|---|---|---|---|---|---|---|
+| Số điểm | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
 
-| Số bit 1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|---|
-| Giá trị | 0 | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
+**Các số này ở đâu ra?** Bắt đầu từ bên phải là 1, mỗi lần sang trái thì nhân đôi: 1, 2, 4, 8, 16, 32, 64, 128. Bạn không cần học thuộc, chỉ cần nhớ "nhân đôi".
 
-## Hai địa chỉ không gán cho máy
-- **Địa chỉ mạng**: mọi bit host bằng 0, là tên của cả mạng. Ví dụ `192.168.1.0`.
-- **Địa chỉ broadcast**: mọi bit host bằng 1, gửi cho mọi máy. Ví dụ `192.168.1.255`.
+Nó giống hàng đơn vị, hàng chục, hàng trăm mà bạn đã quen. Số 345 là 3 trăm + 4 chục + 5. Ở hệ thường, mỗi hàng gấp 10 lần hàng bên phải. Ở nhị phân, mỗi hàng chỉ gấp 2 lần.
 
-Vì vậy số host dùng được là 2 mũ (số bit host) trừ 2. Với /24 có 8 bit host: 256 - 2 = 254.
+## Bước 3: Đổi nhị phân sang số thường, chỉ có cộng
+Quy tắc: **công tắc nào bật (1) thì cộng điểm của nó, tắt (0) thì bỏ qua.**
 
-## Địa chỉ private và public
-| Dải private | Prefix |
-|---|---|
-| 10.0.0.0 đến 10.255.255.255 | 10.0.0.0/8 |
-| 172.16.0.0 đến 172.31.255.255 | 172.16.0.0/12 |
-| 192.168.0.0 đến 192.168.255.255 | 192.168.0.0/16 |
+Ví dụ, đổi `11000000`:
 
-Dải private ai cũng dùng được trong nội bộ nhưng không đi được trên Internet, cần NAT để ra ngoài. Hai dải đặc biệt khác: `127.0.0.0/8` là chính máy mình (loopback), `169.254.0.0/16` là địa chỉ máy tự đặt khi không xin được từ DHCP.
+| Số điểm | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| Công tắc | **1** | **1** | 0 | 0 | 0 | 0 | 0 | 0 |
 
-> Bẫy hay gặp: 172.32.1.1 **không** phải private. Dải này chỉ tới 172.31.
+Hai công tắc bật là 128 và 64. Cộng lại: 128 + 64 = **192**. Vậy `11000000` chính là số 192.
 
-? /24 tương đương mask nào, có bao nhiêu host?
-= 255.255.255.0, 254 host.
-? Ba dải địa chỉ private?
+Ví dụ nữa, đổi `00001010`:
+
+| Số điểm | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| Công tắc | 0 | 0 | 0 | 0 | **1** | 0 | **1** | 0 |
+
+Bật ở 8 và 2, nên 8 + 2 = **10**.
+
+Giờ trả lời câu hỏi ở bước 1. Bật hết cả 8 công tắc thì được 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = **255**. Không còn công tắc nào để bật thêm, nên 255 là số lớn nhất.
+
+## Bước 4: Đổi số thường sang nhị phân, chỉ có trừ
+Hãy nghĩ như trả tiền. Bạn có 8 tờ tiền mệnh giá 128, 64, 32, 16, 8, 4, 2, 1, **mỗi loại đúng một tờ**, và phải trả vừa đủ một số tiền.
+
+Đi từ tờ lớn nhất tới tờ nhỏ nhất, mỗi tờ chỉ hỏi một câu: **số tiền còn phải trả có đủ lớn để dùng tờ này không?**
+- **Đủ**: ghi 1, rồi trừ đi.
+- **Không đủ**: ghi 0, giữ nguyên số tiền, sang tờ kế tiếp.
+
+Ví dụ, đổi số **77**:
+
+| Tờ tiền | Còn phải trả | Dùng được không? | Ghi | Sau đó còn |
+|---|---|---|---|---|
+| 128 | 77 | Không, 77 nhỏ hơn 128 | 0 | 77 |
+| 64 | 77 | Được | 1 | 77 - 64 = 13 |
+| 32 | 13 | Không | 0 | 13 |
+| 16 | 13 | Không | 0 | 13 |
+| 8 | 13 | Được | 1 | 13 - 8 = 5 |
+| 4 | 5 | Được | 1 | 5 - 4 = 1 |
+| 2 | 1 | Không | 0 | 1 |
+| 1 | 1 | Được | 1 | 1 - 1 = 0 |
+
+Đọc cột "Ghi" từ trên xuống: `01001101`. Đó là số 77.
+
+**Thử lại** bằng cách ở bước 3: 64 + 8 + 4 + 1 = 77. Đúng.
+
+Bây giờ gõ thử số bất kỳ vào đây. Hãy tự làm trên giấy trước, rồi mới xem các bước để so:
+
+!bits
+
+> Dừng ở đây cho tới khi bạn tự đổi được 3 số: 10, 168 và 200. Đáp án nằm ở cuối bài. Phần sau dùng lại đúng hai phép đổi này.
+
+## Bước 5: Địa chỉ IP có hai phần
+Địa chỉ nhà gồm **tên đường** và **số nhà**. Địa chỉ IP cũng vậy:
+- **Phần mạng** giống tên đường: các máy cùng một mạng thì có phần này giống hệt nhau.
+- **Phần host** giống số nhà: mỗi máy trong mạng có một số riêng. Host nghĩa là một máy trong mạng.
+
+Nhưng nhìn `192.168.1.10` thì không biết phần mạng dừng ở đâu. Cần thêm một thông tin, đó là số đằng sau dấu gạch chéo: `192.168.1.10/24`.
+
+## Bước 6: /24 nghĩa là gì?
+Địa chỉ IP có 4 octet, mỗi octet 8 bit, nên có tất cả 4 × 8 = **32 bit**.
+
+`/24` nghĩa là: đếm từ bên trái, **24 bit đầu là phần mạng**. Còn lại 32 - 24 = **8 bit là phần host**.
+
+24 bit đầu là 8 + 8 + 8, tức là vừa đúng 3 octet đầu:
+
+| | Octet 1 | Octet 2 | Octet 3 | Octet 4 |
+|---|---|---|---|---|
+| Địa chỉ | 192 | 168 | 1 | 10 |
+| Số bit | 8 | 8 | 8 | 8 |
+| Thuộc phần | mạng | mạng | mạng | **host** |
+
+Vậy với `192.168.1.10/24`, tên đường là `192.168.1`, số nhà là `10`.
+
+Máy tính dùng điều này để quyết định gửi dữ liệu thế nào. Lấy hai máy cùng dùng /24:
+- `192.168.1.10` và `192.168.1.20`: cùng phần mạng `192.168.1`, nên **gửi thẳng** cho nhau.
+- `192.168.1.10` và `192.168.2.20`: khác phần mạng, nên **phải nhờ router** chuyển giúp.
+
+## Bước 7: Subnet mask là cách viết khác của /24
+Khi cấu hình máy, bạn hay gặp `255.255.255.0`. Nó và `/24` nói **cùng một điều**. Cách đổi từ cái này sang cái kia:
+
+1. Viết 24 số 1, rồi thêm số 0 cho đủ 32 số.
+2. Cắt thành 4 nhóm, mỗi nhóm 8 số.
+3. Đổi từng nhóm sang số thường như ở bước 3.
+
+| | Octet 1 | Octet 2 | Octet 3 | Octet 4 |
+|---|---|---|---|---|
+| 24 số 1, rồi 8 số 0 | `11111111` | `11111111` | `11111111` | `00000000` |
+| Đổi sang số thường | 255 | 255 | 255 | 0 |
+
+Vậy /24 là `255.255.255.0`. Trong mask, **bit 1 đánh dấu phần mạng, bit 0 đánh dấu phần host**.
+
+Ví dụ khó hơn một chút: **/26**. Tách 26 = 8 + 8 + 8 + **2**. Ba octet đầu đầy số 1 nên là 255. Octet thứ tư chỉ có 2 số 1: `11000000`, tức là 128 + 64 = **192**. Vậy /26 là `255.255.255.192`.
+
+Vì số 1 luôn xếp liền từ bên trái, một octet của mask chỉ có thể là một trong các giá trị sau. Mỗi dòng chỉ là cộng thêm công tắc kế tiếp:
+
+| Số bit 1 | Nhị phân | Phép cộng | Giá trị |
+|---|---|---|---|
+| 0 | `00000000` | không có gì | 0 |
+| 1 | `10000000` | 128 | 128 |
+| 2 | `11000000` | 128 + 64 | 192 |
+| 3 | `11100000` | 192 + 32 | 224 |
+| 4 | `11110000` | 224 + 16 | 240 |
+| 5 | `11111000` | 240 + 8 | 248 |
+| 6 | `11111100` | 248 + 4 | 252 |
+| 7 | `11111110` | 252 + 2 | 254 |
+| 8 | `11111111` | 254 + 1 | 255 |
+
+## Bước 8: Một mạng chứa được bao nhiêu máy?
+Đếm số cách bật tắt của phần host:
+- 1 công tắc có 2 cách: 0, 1.
+- 2 công tắc có 4 cách: 00, 01, 10, 11.
+- 3 công tắc có 8 cách. Cứ thêm một công tắc thì số cách **nhân đôi**.
+
+Với /24, phần host có 8 bit. Nhân đôi 8 lần: 2, 4, 8, 16, 32, 64, 128, **256**. Đó là các số từ 0 đến 255.
+
+Nhưng có **2 địa chỉ không được gán cho máy nào**:
+- **Địa chỉ mạng**: phần host toàn số 0. Đây là tên của cả con đường. Ở ví dụ này là `192.168.1.0`.
+- **Địa chỉ broadcast**: phần host toàn số 1. Gửi tới đây là gửi cho mọi máy trong mạng, giống phát loa cho cả phố. Ở ví dụ này là `192.168.1.255`.
+
+Vậy số máy dùng được là 256 - 2 = **254**, từ `192.168.1.1` đến `192.168.1.254`.
+
+## Bước 9: Địa chỉ private và public
+Phần này không cần tính, chỉ cần nhớ. Có ba dải dành riêng cho mạng nội bộ, nhà nào, công ty nào cũng dùng lại được. Chúng gọi là địa chỉ **private**:
+
+| Từ | Đến | Viết gọn |
+|---|---|---|
+| 10.0.0.0 | 10.255.255.255 | 10.0.0.0/8 |
+| 172.16.0.0 | 172.31.255.255 | 172.16.0.0/12 |
+| 192.168.0.0 | 192.168.255.255 | 192.168.0.0/16 |
+
+Địa chỉ private không đi được trên Internet. Router ở nhà bạn đổi nó sang một địa chỉ **public** trước khi gửi ra ngoài. Việc đổi này gọi là NAT, sẽ học ở bài 26.
+
+Hai dải đặc biệt nên biết mặt:
+- `127.0.0.1`: chính máy của bạn.
+- `169.254.x.x`: máy tự đặt tạm khi không xin được địa chỉ. Thấy số này nghĩa là mạng đang có vấn đề.
+
+> Bẫy hay gặp: `172.32.1.1` **không** phải private, vì dải giữa chỉ tới 172.31.
+
+? 1. Đổi 00001010 sang số thường.
+= 10. Bật ở 8 và 2, nên 8 + 2 = 10.
+? 2. Đổi 10 sang nhị phân.
+= 00001010. Dùng 8, còn 2. Dùng 2, còn 0.
+? 3. Đổi 168 sang nhị phân.
+= 10101000. Dùng 128, còn 40. Dùng 32, còn 8. Dùng 8, còn 0.
+? 4. Đổi 200 sang nhị phân.
+= 11001000. Dùng 128, còn 72. Dùng 64, còn 8. Dùng 8, còn 0.
+? 5. Vì sao mỗi số trong địa chỉ IP không vượt quá 255?
+= Vì mỗi số có 8 bit, bật hết cả 8 thì được 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255.
+? 6. /24 nghĩa là gì, viết thành mask thế nào?
+= 24 bit đầu là phần mạng, 8 bit còn lại là phần host. Mask là 255.255.255.0.
+? 7. /27 viết thành mask thế nào?
+= 27 = 8 + 8 + 8 + 3. Octet cuối có 3 bit 1: 128 + 64 + 32 = 224. Mask là 255.255.255.224.
+? 8. Mạng /24 gán được cho bao nhiêu máy, vì sao?
+= 254. Phần host có 8 bit nên có 256 địa chỉ, bỏ địa chỉ mạng và địa chỉ broadcast.
+? 9. Ba dải địa chỉ private?
 = 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
-? Đổi 77 sang nhị phân.
-= 01001101 (64 + 8 + 4 + 1).
-? Máy có IP 169.254.x.x nói lên điều gì?
-= Máy không xin được địa chỉ từ DHCP server.
-? Vì sao phải trừ 2 khi tính số host?
-= Bỏ địa chỉ mạng và địa chỉ broadcast.
+? 10. Máy có IP 169.254.x.x nói lên điều gì?
+= Máy không xin được địa chỉ từ DHCP server, là máy chủ chuyên cấp địa chỉ.
 
-# 7 | Chia subnet không cần nhị phân | 60 | Mục 1.3
-Bạn có một thửa đất và muốn chia thành các lô bằng nhau. Chia subnet là vậy: mượn bit host làm bit mạng, càng mượn nhiều thì càng nhiều lô, mỗi lô càng nhỏ. Đây là kỹ năng quan trọng nhất của CCNA.
+# 7 | Chia subnet từng bước | 75 | Mục 1.3
+Bài này dùng lại hai thứ của bài 6: bảng 128, 64, 32, 16, 8, 4, 2, 1 và cách đổi /26 ra mask. Nếu chưa tự làm được hai thứ đó, hãy quay lại bài 6 trước.
 
-## Cách tính bằng "bước nhảy"
-Lấy ví dụ `192.168.10.77/27`.
-1. **Đổi prefix ra mask**: /27 = 24 + 3 bit, octet cuối là 224. Mask `255.255.255.224`.
-2. **Tìm bước nhảy**: 256 - 224 = **32**. Các mạng bắt đầu ở 0, 32, 64, 96, 128…
-3. **Tìm lô chứa 77**: nằm giữa 64 và 96, nên địa chỉ mạng là **192.168.10.64**.
-4. **Broadcast** là số ngay trước mạng kế tiếp: 96 - 1 = **95**.
-5. **Host dùng được**: từ 65 đến 94, tổng cộng 32 - 2 = **30** máy.
+## Chia subnet là gì, chia để làm gì?
+Bạn có mạng `192.168.10.0/24`, tức là 256 địa chỉ, từ số 0 đến số 255. Công ty có phòng kế toán, phòng kỹ thuật và khách. Để chung thì ai cũng thấy nhau. Bạn muốn **cắt mạng lớn thành nhiều mạng nhỏ**. Mỗi mạng nhỏ gọi là một **subnet**.
 
-## Bảng nên thuộc lòng
-| Prefix | Octet cuối của mask | Bước nhảy | Host dùng được |
+Hãy tưởng tượng một thửa đất dài 256 mét. Cắt đôi thì mỗi lô 128 mét. Cắt đôi lần nữa thì mỗi lô 64 mét. Chia subnet đúng là như vậy: **mỗi lần cắt đôi, số sau dấu / tăng thêm 1**.
+
+| Prefix | Cắt đôi mấy lần | Số lô | Mỗi lô có mấy địa chỉ |
+|---|---|---|---|
+| /24 | 0 | 1 | 256 |
+| /25 | 1 | 2 | 128 |
+| /26 | 2 | 4 | 64 |
+| /27 | 3 | 8 | 32 |
+| /28 | 4 | 16 | 16 |
+| /29 | 5 | 32 | 8 |
+| /30 | 6 | 64 | 4 |
+
+"Prefix" là tên gọi của số sau dấu /. Cột cuối chỉ là chia đôi liên tục. Đây là bảng quan trọng nhất bài.
+
+## Cắt /26 thì các lô nằm ở đâu?
+Mỗi lô dài 64, nên lô đầu bắt đầu ở 0, lô sau cộng thêm 64:
+
+| Lô | Số đầu lô: địa chỉ mạng | Gán cho máy | Số cuối lô: broadcast |
+|---|---|---|---|
+| 1 | 0 | 1 đến 62 | 63 |
+| 2 | 64 | 65 đến 126 | 127 |
+| 3 | 128 | 129 đến 190 | 191 |
+| 4 | 192 | 193 đến 254 | 255 |
+
+Nhìn kỹ dòng 1. Lô sau bắt đầu ở 64, nên lô này kết thúc ở 64 - 1 = 63. **Broadcast luôn là số ngay trước lô kế tiếp.**
+
+Giống như bài 6, số đầu và số cuối không gán cho máy, nên mỗi lô dùng được 64 - 2 = **62** máy.
+
+## Dạng bài hay gặp nhất
+Đề: máy `192.168.10.77/27` **nằm ở mạng nào?** Nói theo thửa đất: mỗi lô dài bao nhiêu, và số 77 rơi vào lô nào?
+
+**Bước 1. Tìm độ dài lô.** Tra bảng trên, /27 có lô dài **32**. Độ dài này hay được gọi là **bước nhảy**.
+
+**Bước 2. Viết các số đầu lô.** Bắt đầu từ 0, cộng 32 mãi: 0, 32, 64, 96, 128... Dừng khi vượt quá 77.
+
+**Bước 3. Tìm lô chứa 77.** Số 77 lớn hơn 64 và nhỏ hơn 96. Vậy nó nằm trong lô bắt đầu ở 64. Địa chỉ mạng là **192.168.10.64**.
+
+**Bước 4. Tìm broadcast.** Lô kế tiếp bắt đầu ở 96. Lùi lại 1: 96 - 1 = 95. Broadcast là **192.168.10.95**.
+
+**Bước 5. Tìm các máy.** Ở giữa hai số đó: từ **65** đến **94**. Số máy là 32 - 2 = **30**.
+
+Làm lại với đề khác: `192.168.5.130/28`.
+1. /28 có lô dài 16.
+2. Các số đầu lô: 0, 16, 32, 48, 64, 80, 96, 112, 128, 144.
+3. 130 nằm giữa 128 và 144. Mạng là `192.168.5.128`.
+4. Broadcast: 144 - 1 = 143, là `192.168.5.143`.
+5. Máy từ 129 đến 142, tất cả 16 - 2 = 14 máy.
+
+## Nếu đề cho mask thay vì /27
+Bạn sẽ thấy sách ghi: **bước nhảy = 256 - số trong mask**. Ví dụ mask `255.255.255.224` thì 256 - 224 = 32. Vì sao lại trừ như vậy?
+
+Mask 224 là `11100000`: 3 bit mạng, 5 bit host. Nếu bật cả 5 bit host thì cộng thêm được 16 + 8 + 4 + 2 + 1 = 31. Vậy mỗi lô có các số từ 0 đến 31, tức là **32 số**. Mà 224 + 32 = 256, nên lấy 256 trừ 224 ra đúng độ dài lô.
+
+Ghép lại thành một bảng. Bạn chỉ cần nhớ cột độ dài lô, hai cột sau tự tính ra được:
+
+| Prefix | Độ dài lô | Octet cuối của mask: 256 - độ dài lô | Số máy: độ dài lô - 2 |
 |---|---|---|---|
 | /25 | 128 | 128 | 126 |
-| /26 | 192 | 64 | 62 |
-| /27 | 224 | 32 | 30 |
-| /28 | 240 | 16 | 14 |
-| /29 | 248 | 8 | 6 |
-| /30 | 252 | 4 | 2 |
+| /26 | 64 | 192 | 62 |
+| /27 | 32 | 224 | 30 |
+| /28 | 16 | 240 | 14 |
+| /29 | 8 | 248 | 6 |
+| /30 | 4 | 252 | 2 |
 
-Hai trường hợp riêng: **/31** dùng cho đường nối hai router, cả 2 địa chỉ đều dùng được. **/32** chỉ đúng một địa chỉ.
+## Vì sao cách này đúng?
+Phần này để hiểu tận gốc, đọc lướt lần đầu cũng được. Viết 77 ra nhị phân rồi cắt sau 3 bit, vì /27 = 24 + 3:
 
-## Khi ranh giới nằm ở octet thứ ba
-Ví dụ `172.16.45.200/20`. Có 16 + 4 bit nên octet thứ ba của mask là 240, bước nhảy 16. Các mốc: 0, 16, 32, 48. Số 45 nằm giữa 32 và 48.
-- Mạng: `172.16.32.0`
-- Broadcast: `172.16.47.255`
-- Host: từ `172.16.32.1` đến `172.16.47.254`, tổng 2 mũ 12 trừ 2 = 4094.
+| | 3 bit mạng | 5 bit host | Cộng lại |
+|---|---|---|---|
+| Số 77 | `010` | `01101` | 64 + 8 + 4 + 1 = 77 |
+| Phần host toàn 0: địa chỉ mạng | `010` | `00000` | 64 |
+| Phần host toàn 1: broadcast | `010` | `11111` | 64 + 31 = 95 |
 
-Lưu ý: `172.16.33.0` hay `172.16.40.255` ở đây là địa chỉ host hợp lệ. Đuôi .0 hay .255 không tự động có nghĩa là mạng hay broadcast.
+Kết quả 64 và 95 giống hệt cách đếm lô ở trên. Đếm lô chỉ là cách làm nhanh của phép tính này.
 
 ## Chọn prefix theo số máy
-Cần 50 máy: 32 không đủ, 64 đủ (62 host dùng được), vậy chọn **/26**. Cách nghĩ: tìm lũy thừa của 2 nhỏ nhất lớn hơn hoặc bằng số máy cộng 2.
+Đề: phòng có **50 máy**, dùng lô nào vừa nhất?
+1. Cộng thêm 2 cho địa chỉ mạng và broadcast: 50 + 2 = 52.
+2. Tìm lô nhỏ nhất chứa được 52: lô 32 thì thiếu, lô 64 thì đủ.
+3. Lô 64 là **/26**.
 
-## Luyện tập
-Dùng máy ra đề ngay dưới đây, 10 phút mỗi ngày. Mục tiêu là mỗi câu dưới 30 giây.
+## Luyện tập với /25 đến /30
+Dừng ở đây và luyện trước đã. Mỗi ngày 10 phút. Sai cũng không sao, bấm Kiểm tra sẽ thấy đủ các bước. Lúc đầu cứ dùng giấy bút, sau này mới tập cho nhanh.
 
 !subnet
 
-? 192.168.10.77/27: địa chỉ mạng, broadcast, số host?
-= Mạng 192.168.10.64, broadcast 192.168.10.95, 30 host.
-? Bước nhảy tính thế nào?
-= 256 trừ octet của mask tại vị trí ranh giới.
+## Khi prefix nhỏ hơn /24
+Chỉ đọc phần này khi đã làm đúng 10 câu ở trên. Cách làm **không đổi**, chỉ là đếm lô ở **octet thứ ba** thay vì octet thứ tư.
+
+Đề: `172.16.45.200/20`.
+1. Tách 20 = 8 + 8 + **4**. Hai octet đầu đầy, octet thứ ba có 4 bit mạng. Vậy ta đếm lô ở octet thứ ba.
+2. 4 bit 1 là 128 + 64 + 32 + 16 = 240. Bước nhảy là 256 - 240 = **16**.
+3. Các số đầu lô: 0, 16, 32, 48. Octet thứ ba của đề là 45, nằm giữa 32 và 48.
+4. Mạng: octet thứ ba là 32, octet thứ tư về 0. Được `172.16.32.0`.
+5. Broadcast: octet thứ ba là 48 - 1 = 47, octet thứ tư là 255. Được `172.16.47.255`.
+
+Số máy: phần host có 32 - 20 = 12 bit. Nhân đôi 12 lần được 4096, trừ 2 còn **4094**.
+
+> Ở mạng này, `172.16.33.0` và `172.16.40.255` là địa chỉ máy bình thường, vì chúng nằm giữa lô. Đuôi .0 hay .255 không phải lúc nào cũng là địa chỉ mạng hay broadcast.
+
+Hai trường hợp riêng: **/31** có đúng 2 địa chỉ, dùng cho dây nối hai router và cả 2 đều dùng được. **/32** chỉ có một địa chỉ, dùng để chỉ đúng một máy.
+
+? Cắt mạng /24 thành /26 thì được mấy lô, mỗi lô bao nhiêu địa chỉ?
+= 4 lô, mỗi lô 64 địa chỉ, dùng được 62 máy.
+? 192.168.10.77/27: địa chỉ mạng, broadcast, số máy?
+= Lô dài 32: 0, 32, 64, 96. 77 nằm giữa 64 và 96. Mạng 192.168.10.64, broadcast 192.168.10.95, 30 máy.
+? 192.168.1.200/26 thuộc mạng nào?
+= Lô dài 64: 0, 64, 128, 192. 200 nằm trong lô bắt đầu ở 192. Mạng 192.168.1.192, broadcast 192.168.1.255.
+? Bước nhảy tính từ mask thế nào?
+= 256 trừ số trong mask ở octet bị cắt. Mask 224 thì 256 - 224 = 32.
 ? Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?
-= /26, có 62 host.
+= /26. 50 + 2 = 52, lô 32 thiếu, lô 64 đủ.
 ? 172.16.45.200/20 thuộc mạng nào?
-= 172.16.32.0/20.
-? /30 có mấy host dùng được, thường dùng ở đâu?
-= 2 host, cho đường nối điểm - điểm giữa hai router.
+= 172.16.32.0/20. Đếm ở octet thứ ba, bước nhảy 16, số 45 nằm giữa 32 và 48.
+? /30 có mấy máy dùng được, thường dùng ở đâu?
+= 2 máy, cho dây nối giữa hai router.
 
 # 8 | VLSM và lỗi địa chỉ hay gặp | 45 | Mục 1.3
 Chia đất cho ba nhà: một nhà 10 người, một nhà 5 người, một nhà 2 người. Cấp cho ai cũng lô to như nhau thì phí. **VLSM** là chia lô to nhỏ khác nhau theo nhu cầu.
