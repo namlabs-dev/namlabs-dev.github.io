@@ -1,0 +1,535 @@
+# 1 | Mạng máy tính là gì? | 30 | Nền tảng
+Hãy nghĩ mạng như hệ thống bưu điện. Bạn viết thư, ghi địa chỉ, bỏ vào thùng. Bạn không cần biết thư đi qua những bưu cục nào. Mạng máy tính cũng vậy: máy bạn đóng gói dữ liệu, ghi địa chỉ nơi nhận, các thiết bị trên đường chuyển tiếp dần cho tới đích.
+
+## Các nhân vật chính
+- **Host (máy đầu cuối)**: thiết bị gửi hoặc nhận dữ liệu, như laptop, điện thoại, máy in, máy chủ.
+- **Switch**: nối các máy trong **cùng một mạng**, ví dụ một tầng văn phòng. Giống người chia thư trong tòa nhà, biết ai ngồi phòng nào.
+- **Router**: nối **các mạng khác nhau** và chọn đường đi giữa chúng. Giống bưu cục, chỉ quan tâm thư phải sang thành phố nào.
+- **Firewall**: người gác cổng, cho qua hay chặn theo quy định.
+- **Access point (AP)**: biến mạng dây thành Wi-Fi.
+
+```net
+node pc 0 0 Laptop | gửi yêu cầu
+node sw 1 0 Switch | trong tòa nhà
+node r 2 0 Router | ra mạng khác
+node web 3 0 Máy chủ web | ở mạng khác
+link pc sw cùng mạng
+link sw r cùng mạng
+link r web qua WAN
+caption Trong cùng mạng thì switch lo. Muốn sang mạng khác thì phải qua router.
+```
+
+## LAN và WAN
+- **LAN**: mạng trong phạm vi nhỏ do bạn quản lý, như nhà hay văn phòng.
+- **WAN**: mạng nối các địa điểm xa nhau, thường thuê của nhà mạng. Internet là tập hợp khổng lồ các mạng nối với nhau.
+
+Cục "modem Wi-Fi" ở nhà thật ra gộp nhiều thiết bị: router, switch, access point và một firewall đơn giản. Trong doanh nghiệp, chúng thường là các máy riêng.
+
+## Hai loại địa chỉ
+- **Địa chỉ MAC**: gắn với card mạng, dùng để giao hàng **trong cùng mạng**. Giống tên người trong tòa nhà.
+- **Địa chỉ IP**: cho biết máy thuộc mạng nào, dùng để đi **giữa các mạng**. Giống địa chỉ nhà.
+
+Mỗi máy còn cần biết **default gateway**: địa chỉ của router mà nó nhờ chuyển khi đích nằm ngoài mạng mình.
+
+## Thực hành
+1. Trên Linux, gõ `ip addr` để xem IP và MAC, gõ `ip route` rồi tìm dòng `default via`. Địa chỉ sau chữ `via` là gateway.
+2. Gõ `ping` tới gateway, rồi `ping 1.1.1.1`.
+3. Gõ `traceroute 1.1.1.1`. Mỗi dòng là một router trên đường đi.
+
+Cài Cisco Packet Tracer trong tuần này, từ bài 5 bạn sẽ dùng thường xuyên.
+
+? Switch và router khác nhau ở điểm cốt lõi nào?
+= Switch chuyển dữ liệu trong cùng một mạng, router chuyển dữ liệu giữa các mạng khác nhau.
+? Default gateway là gì?
+= Địa chỉ của router mà máy gửi tới khi đích nằm ngoài mạng của nó.
+? Địa chỉ MAC và IP dùng để làm gì?
+= MAC để giao trong cùng mạng, IP để xác định mạng và đi giữa các mạng.
+
+# 2 | Mô hình OSI và TCP/IP | 40 | Nền tảng
+Gửi một món quà ra nước ngoài: bạn viết thiệp, bỏ vào hộp, dán địa chỉ, giao cho xe tải. Mỗi bước do một người lo và không cần biết chi tiết của bước khác. Mạng chia việc theo **tầng** đúng kiểu đó.
+
+## Bảy tầng OSI
+| Tầng | Tên | Việc của nó | Ví dụ |
+|---|---|---|---|
+| 7 | Application | Ứng dụng nói chuyện với nhau | HTTP, DNS |
+| 6 | Presentation | Định dạng, mã hóa dữ liệu | JPEG, UTF-8 |
+| 5 | Session | Mở và giữ phiên làm việc | Phiên RPC |
+| 4 | Transport | Đưa tới đúng ứng dụng, lo độ tin cậy | TCP, UDP |
+| 3 | Network | Đưa tới đúng mạng, đúng máy | IP, router |
+| 2 | Data link | Giao trong cùng một mạng | Ethernet, switch |
+| 1 | Physical | Tín hiệu trên dây hoặc sóng | Cáp, đầu nối |
+
+Mô hình **TCP/IP** dùng trong thực tế gộp tầng 5, 6, 7 thành một tầng Application. Khi kỹ sư nói "lỗi layer 2" hay "switch layer 3", họ đang dùng số của OSI.
+
+## Đóng gói (encapsulation)
+Khi gửi, dữ liệu đi từ tầng trên xuống. Mỗi tầng bọc thêm một lớp thông tin gọi là **header**:
+
+```net
+node d 0 0 Data | dữ liệu ứng dụng
+node s 1 0 Segment | thêm cổng TCP
+node p 2 0 Packet | thêm địa chỉ IP
+node f 3 0 Frame | thêm địa chỉ MAC
+link d s tầng 4
+link s p tầng 3
+link p f tầng 2
+caption Mỗi tầng bọc thêm một lớp. Máy nhận bóc lần lượt theo chiều ngược lại.
+```
+
+Bốn tên cần thuộc: tầng 4 là **segment** (với UDP là datagram), tầng 3 là **packet**, tầng 2 là **frame**, tầng 1 là **bit**.
+
+## Điều quan trọng nhất của bài
+Khi gói đi qua router, router **bóc frame cũ và bọc frame mới**. Vì vậy:
+- Địa chỉ **IP** nguồn và đích giữ nguyên suốt đường đi (trừ khi có NAT, học ở bài 26).
+- Địa chỉ **MAC** thay đổi ở mỗi chặng qua router.
+
+Giống bức thư: người nhận ghi trên phong bì không đổi, nhưng mỗi chặng do một xe khác chở.
+
+## Dùng mô hình để tìm lỗi
+Đi từ dưới lên: cáp cắm chưa (tầng 1), đúng VLAN chưa (tầng 2), IP và gateway đúng chưa (tầng 3), cổng có mở không (tầng 4), ứng dụng có chạy không (tầng 7).
+
+? Tên đơn vị dữ liệu ở tầng 4, 3, 2 là gì?
+= Segment, packet, frame.
+? Khi gói qua router, địa chỉ nào đổi, địa chỉ nào giữ?
+= MAC đổi ở mỗi chặng, IP giữ nguyên nếu không có NAT.
+? Router làm việc chủ yếu ở tầng nào? Switch thường ở tầng nào?
+= Router tầng 3, switch thường tầng 2.
+? Encapsulation là gì?
+= Mỗi tầng bọc thêm header của mình quanh dữ liệu nhận từ tầng trên.
+
+# 3 | Cáp, cổng và lỗi interface | 45 | Mục 1.1
+Đường hỏng thì xe tốt đến mấy cũng không chạy được. Nhiều sự cố mạng nằm ngay ở sợi cáp, vì vậy luôn kiểm tra tầng 1 trước.
+
+## Cáp đồng (UTP, đầu RJ-45)
+| Loại | Tốc độ thường dùng | Khoảng cách tối đa |
+|---|---|---|
+| Cat 5e | 1 Gbps | 100 m |
+| Cat 6 | 10 Gbps | khoảng 55 m (1 Gbps thì 100 m) |
+| Cat 6a | 10 Gbps | 100 m |
+
+- **Cáp thẳng**: hai đầu bấm giống nhau, nối hai loại thiết bị khác nhau, như PC với switch.
+- **Cáp chéo**: đổi cặp phát và cặp thu, nối hai thiết bị cùng loại, như switch với switch.
+- **Auto-MDIX**: tính năng tự đảo cặp dây, nên thiết bị hiện nay thường dùng cáp nào cũng chạy.
+
+Tốc độ 10/100 Mbps chỉ dùng chân 1, 2, 3, 6. Từ 1 Gbps trở lên cần đủ 8 dây. Vì vậy đứt một cặp dây có thể khiến link tụt từ 1 Gbps xuống 100 Mbps.
+
+## Cáp quang
+- **Multimode (MMF)**: lõi to, đi vài trăm mét, rẻ hơn, dùng trong tòa nhà.
+- **Single-mode (SMF)**: lõi rất nhỏ, dùng laser, đi nhiều km.
+
+Module quang (SFP) ở hai đầu phải cùng chuẩn và đúng loại cáp. Sợi quang cần bắt chéo phát và thu: đầu Tx bên này vào Rx bên kia. Tín hiệu quá yếu (cáp bẩn, cong, quá dài) hoặc quá mạnh đều gây lỗi.
+
+## Speed và duplex
+- **Half duplex**: như bộ đàm, mỗi lúc chỉ một bên nói.
+- **Full duplex**: như điện thoại, hai bên nói cùng lúc. Đây là chuẩn hiện nay.
+
+**Duplex mismatch** là khi một đầu full, một đầu half. Link vẫn sáng, ping vẫn được, nhưng mạng rất chậm. Nguyên nhân điển hình: một đầu đặt cứng, một đầu để auto. Còn **lệch speed** thì link thường không lên.
+
+## Đọc trạng thái cổng
+| Trạng thái | Ý nghĩa | Hướng xử lý |
+|---|---|---|
+| up / up | Bình thường | Không cần |
+| administratively down / down | Bị tắt bằng lệnh | `no shutdown` |
+| down / down | Lỗi tầng 1 | Xem cáp, đầu kia có bật không |
+| up / down | Lỗi tầng 2 | Xem kiểu đóng gói, keepalive |
+| down / down (err-disabled) | Switch tự khóa cổng | Tìm nguyên nhân rồi bật lại |
+
+```
+SW1# show interfaces status
+SW1# show interfaces gigabitEthernet 0/1
+```
+
+## Các bộ đếm lỗi
+- **CRC / input errors**: frame bị hỏng trên đường. Nghi cáp lỗi, nhiễu, đầu nối lỏng.
+- **Late collisions**: va chạm muộn. Nghi duplex mismatch (thấy ở đầu half) hoặc cáp quá dài.
+- **Collisions**: bình thường nếu half duplex, bất thường nếu full.
+- **Runts / giants**: frame quá ngắn (dưới 64 byte) hoặc quá dài.
+
+> Con số lỗi tích lũy từ lâu. Hãy gõ `clear counters`, chờ vài phút rồi xem lại: số còn tăng thì lỗi đang xảy ra.
+
+? Cổng hiện administratively down thì sửa thế nào?
+= Vào interface đó và gõ no shutdown.
+? Mạng chậm, late collisions tăng ở một đầu, CRC tăng ở đầu kia. Nghi gì?
+= Duplex mismatch.
+? Khoảng cách tối đa của cáp đồng Ethernet thông thường?
+= 100 mét.
+? Nối hai tòa nhà cách nhau 5 km thì dùng cáp nào?
+= Cáp quang single-mode.
+? Lệch speed và lệch duplex khác nhau ra sao về triệu chứng?
+= Lệch speed thì link thường không lên. Lệch duplex thì link vẫn lên nhưng chậm và nhiều lỗi.
+
+# 4 | Ethernet, MAC và ARP | 45 | Nền tảng cho 2.x
+Switch mới bật lên giống bảo vệ ngày đầu đi làm: chưa biết ai ngồi phòng nào. Nó học dần bằng cách nhìn người ta **đi ra** từ phòng nào.
+
+## Địa chỉ MAC
+Dài 48 bit, viết bằng 12 chữ số hệ 16, ví dụ `00:1A:2B:3C:4D:5E`. Cisco viết là `001a.2b3c.4d5e`. Nửa đầu (OUI) cho biết hãng sản xuất. Địa chỉ `ffff.ffff.ffff` là **broadcast**, nghĩa là gửi cho mọi máy trong mạng.
+
+## Switch làm gì khi nhận một frame
+1. **Học**: ghi MAC **nguồn** cùng cổng nhận vào bảng MAC. Mục không dùng sẽ bị xóa sau 300 giây (mặc định).
+2. **Tra**: tìm MAC **đích** trong bảng.
+3. **Chuyển**: đã biết thì gửi đúng một cổng. Chưa biết hoặc là broadcast thì gửi ra mọi cổng cùng VLAN trừ cổng vừa nhận, gọi là **flooding**.
+
+Câu cần nhớ: **học từ nguồn, chuyển theo đích**.
+
+```
+SW1# show mac address-table
+Vlan    Mac Address       Type        Ports
+  1     0011.2233.4455    DYNAMIC     Gi0/1
+  1     00aa.bbcc.ddee    DYNAMIC     Gi0/2
+```
+
+## ARP: biết IP, đi hỏi MAC
+Máy A biết IP của B nhưng cần MAC mới đóng được frame. A hỏi cả mạng: "Ai có IP 192.168.1.20?". Câu hỏi là broadcast. B trả lời riêng cho A: "Tôi, MAC của tôi là…". A lưu vào **bảng ARP**.
+
+```net
+node a 0 0 Máy A | 192.168.1.10
+node sw 1 0 Switch | flood câu hỏi
+node b 2 0 Máy B | 192.168.1.20
+node c 2 1 Máy C | bỏ qua
+link a sw 1. ai là .20?
+link sw b 2. chính tôi
+link sw c không phải
+caption ARP request gửi cho tất cả. ARP reply chỉ gửi về người hỏi.
+```
+
+**Nếu đích ở mạng khác** thì A không hỏi MAC của đích, mà hỏi MAC của **default gateway**. Đây là chỗ người mới hay nhầm nhất.
+
+## Hai loại "miền"
+- **Collision domain**: vùng các máy có thể va chạm tín hiệu. Mỗi cổng switch là một miền riêng.
+- **Broadcast domain**: vùng mà broadcast lan tới. Mỗi VLAN là một miền. Router chặn broadcast.
+
+## Thực hành
+Trong Packet Tracer, nối 3 PC vào một switch, đặt IP `192.168.1.10`, `.20`, `.30`, mask `255.255.255.0`. Bật chế độ Simulation, ping từ PC1 sang PC2 và xem ARP đi trước, ping đi sau. Trên PC gõ `arp -a`, trên switch gõ `show mac address-table`.
+
+? Switch học địa chỉ MAC nguồn hay đích?
+= MAC nguồn, kèm cổng nhận frame.
+? Switch làm gì khi chưa biết MAC đích?
+= Flood ra mọi cổng cùng VLAN, trừ cổng nhận vào.
+? Máy gửi tới một IP ở mạng khác thì ARP hỏi MAC của ai?
+= Của default gateway.
+? ARP request và ARP reply gửi theo kiểu nào?
+= Request là broadcast, reply là unicast.
+? Thiết bị nào ngăn broadcast lan sang mạng khác?
+= Router, hoặc thiết bị tầng 3 nói chung.
+
+# 5 | Làm quen dòng lệnh Cisco IOS | 45 | Nền tảng cho phần cấu hình
+IOS là hệ điều hành trên router và switch Cisco. Bạn quen Linux rồi thì sẽ thấy gần gũi, chỉ khác là nó chia thành các **chế độ**, giống các phòng: đứng đúng phòng mới dùng được lệnh của phòng đó.
+
+## Các chế độ
+| Dấu nhắc | Chế độ | Cách vào |
+|---|---|---|
+| `R1>` | User: chỉ xem cơ bản | Vừa đăng nhập |
+| `R1#` | Privileged: xem hết, lưu, khởi động lại | `enable` |
+| `R1(config)#` | Cấu hình chung | `configure terminal` |
+| `R1(config-if)#` | Cấu hình một cổng | `interface g0/0` |
+
+`exit` lùi một bước. `end` hoặc Ctrl+Z về thẳng `R1#`.
+
+## Mẹo gõ nhanh
+- `?` liệt kê lệnh có thể gõ tiếp. Đây là người bạn tốt nhất của bạn.
+- Phím Tab tự điền nốt lệnh.
+- Gõ tắt được nếu không gây nhầm: `conf t`, `sh ip int br`.
+- `no` đứng trước để hủy một lệnh: `no shutdown`.
+- `do` để chạy lệnh show khi đang ở chế độ cấu hình: `do show ip interface brief`.
+- Lọc kết quả: `show running-config | include interface` hoặc `| section ospf`.
+
+## Hai bản cấu hình
+- **running-config**: đang chạy trong RAM. Gõ lệnh là có tác dụng ngay.
+- **startup-config**: nằm trong NVRAM, nạp khi khởi động.
+
+> Quên lưu là mất hết khi mất điện. Lưu bằng `copy running-config startup-config`.
+
+## Cấu hình đầu tiên cho router
+```
+Router> enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# no ip domain-lookup
+R1(config)# enable secret MatKhau123
+R1(config)# interface gigabitEthernet 0/0
+R1(config-if)# description Noi toi LAN tang 1
+R1(config-if)# ip address 192.168.1.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# end
+R1# show ip interface brief
+R1# copy running-config startup-config
+```
+
+Cổng router Cisco mặc định **tắt**, nên phải `no shutdown`. Cổng switch thường mặc định bật. Lệnh `no ip domain-lookup` tránh việc router đứng chờ vì tưởng chữ gõ sai là tên miền.
+
+Luôn dùng `enable secret` (lưu dạng băm), không dùng `enable password`.
+
+## Thực hành
+Dựng PC – switch – router. Cấu hình router như trên, đặt PC là `192.168.1.10/24`, gateway `192.168.1.1`. Ping từ PC tới router. Lưu, khởi động lại bằng `reload` và kiểm tra cấu hình còn không.
+
+? Lệnh nào vào chế độ cấu hình chung?
+= configure terminal, gõ từ chế độ privileged.
+? running-config và startup-config khác nhau thế nào?
+= running ở RAM, đang chạy và mất khi tắt máy. startup ở NVRAM, nạp lúc khởi động.
+? Lệnh xem nhanh IP và trạng thái mọi cổng?
+= show ip interface brief
+? Vừa đặt IP cho cổng router mà cổng vẫn tắt, thiếu lệnh gì?
+= no shutdown
+? Chạy lệnh show khi đang ở chế độ cấu hình thì thêm gì phía trước?
+= do
+
+# 6 | Địa chỉ IPv4 và hệ nhị phân | 50 | Mục 1.3
+Địa chỉ nhà gồm tên đường và số nhà. Địa chỉ IP cũng có hai phần: **phần mạng** (tên đường) và **phần host** (số nhà). **Subnet mask** cho biết ranh giới giữa hai phần nằm ở đâu.
+
+## Từ thập phân sang nhị phân
+IPv4 dài 32 bit, chia thành 4 nhóm 8 bit gọi là **octet**. Mỗi bit có giá trị cố định:
+
+| 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Đổi số 192: 192 trừ 128 còn 64, trừ tiếp 64 còn 0. Bật bit 128 và 64, được `11000000`. Với số 77: 64 + 8 + 4 + 1, được `01001101`.
+
+## Subnet mask và prefix
+Mask gồm các bit 1 liền nhau rồi tới các bit 0. Bit 1 là phần mạng, bit 0 là phần host. `/24` nghĩa là 24 bit đầu thuộc phần mạng, tương đương `255.255.255.0`.
+
+Với `192.168.1.10/24`: mạng là `192.168.1`, host là `10`. Hai máy **cùng phần mạng** thì nói chuyện trực tiếp, **khác** thì phải qua router.
+
+Trong một octet, mask chỉ có thể là 9 giá trị:
+
+| Số bit 1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Giá trị | 0 | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
+
+## Hai địa chỉ không gán cho máy
+- **Địa chỉ mạng**: mọi bit host bằng 0, là tên của cả mạng. Ví dụ `192.168.1.0`.
+- **Địa chỉ broadcast**: mọi bit host bằng 1, gửi cho mọi máy. Ví dụ `192.168.1.255`.
+
+Vì vậy số host dùng được là 2 mũ (số bit host) trừ 2. Với /24 có 8 bit host: 256 - 2 = 254.
+
+## Địa chỉ private và public
+| Dải private | Prefix |
+|---|---|
+| 10.0.0.0 đến 10.255.255.255 | 10.0.0.0/8 |
+| 172.16.0.0 đến 172.31.255.255 | 172.16.0.0/12 |
+| 192.168.0.0 đến 192.168.255.255 | 192.168.0.0/16 |
+
+Dải private ai cũng dùng được trong nội bộ nhưng không đi được trên Internet, cần NAT để ra ngoài. Hai dải đặc biệt khác: `127.0.0.0/8` là chính máy mình (loopback), `169.254.0.0/16` là địa chỉ máy tự đặt khi không xin được từ DHCP.
+
+> Bẫy hay gặp: 172.32.1.1 **không** phải private. Dải này chỉ tới 172.31.
+
+? /24 tương đương mask nào, có bao nhiêu host?
+= 255.255.255.0, 254 host.
+? Ba dải địa chỉ private?
+= 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
+? Đổi 77 sang nhị phân.
+= 01001101 (64 + 8 + 4 + 1).
+? Máy có IP 169.254.x.x nói lên điều gì?
+= Máy không xin được địa chỉ từ DHCP server.
+? Vì sao phải trừ 2 khi tính số host?
+= Bỏ địa chỉ mạng và địa chỉ broadcast.
+
+# 7 | Chia subnet không cần nhị phân | 60 | Mục 1.3
+Bạn có một thửa đất và muốn chia thành các lô bằng nhau. Chia subnet là vậy: mượn bit host làm bit mạng, càng mượn nhiều thì càng nhiều lô, mỗi lô càng nhỏ. Đây là kỹ năng quan trọng nhất của CCNA.
+
+## Cách tính bằng "bước nhảy"
+Lấy ví dụ `192.168.10.77/27`.
+1. **Đổi prefix ra mask**: /27 = 24 + 3 bit, octet cuối là 224. Mask `255.255.255.224`.
+2. **Tìm bước nhảy**: 256 - 224 = **32**. Các mạng bắt đầu ở 0, 32, 64, 96, 128…
+3. **Tìm lô chứa 77**: nằm giữa 64 và 96, nên địa chỉ mạng là **192.168.10.64**.
+4. **Broadcast** là số ngay trước mạng kế tiếp: 96 - 1 = **95**.
+5. **Host dùng được**: từ 65 đến 94, tổng cộng 32 - 2 = **30** máy.
+
+## Bảng nên thuộc lòng
+| Prefix | Octet cuối của mask | Bước nhảy | Host dùng được |
+|---|---|---|---|
+| /25 | 128 | 128 | 126 |
+| /26 | 192 | 64 | 62 |
+| /27 | 224 | 32 | 30 |
+| /28 | 240 | 16 | 14 |
+| /29 | 248 | 8 | 6 |
+| /30 | 252 | 4 | 2 |
+
+Hai trường hợp riêng: **/31** dùng cho đường nối hai router, cả 2 địa chỉ đều dùng được. **/32** chỉ đúng một địa chỉ.
+
+## Khi ranh giới nằm ở octet thứ ba
+Ví dụ `172.16.45.200/20`. Có 16 + 4 bit nên octet thứ ba của mask là 240, bước nhảy 16. Các mốc: 0, 16, 32, 48. Số 45 nằm giữa 32 và 48.
+- Mạng: `172.16.32.0`
+- Broadcast: `172.16.47.255`
+- Host: từ `172.16.32.1` đến `172.16.47.254`, tổng 2 mũ 12 trừ 2 = 4094.
+
+Lưu ý: `172.16.33.0` hay `172.16.40.255` ở đây là địa chỉ host hợp lệ. Đuôi .0 hay .255 không tự động có nghĩa là mạng hay broadcast.
+
+## Chọn prefix theo số máy
+Cần 50 máy: 32 không đủ, 64 đủ (62 host dùng được), vậy chọn **/26**. Cách nghĩ: tìm lũy thừa của 2 nhỏ nhất lớn hơn hoặc bằng số máy cộng 2.
+
+## Luyện tập
+Dùng máy ra đề ngay dưới đây, 10 phút mỗi ngày. Mục tiêu là mỗi câu dưới 30 giây.
+
+!subnet
+
+? 192.168.10.77/27: địa chỉ mạng, broadcast, số host?
+= Mạng 192.168.10.64, broadcast 192.168.10.95, 30 host.
+? Bước nhảy tính thế nào?
+= 256 trừ octet của mask tại vị trí ranh giới.
+? Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?
+= /26, có 62 host.
+? 172.16.45.200/20 thuộc mạng nào?
+= 172.16.32.0/20.
+? /30 có mấy host dùng được, thường dùng ở đâu?
+= 2 host, cho đường nối điểm - điểm giữa hai router.
+
+# 8 | VLSM và lỗi địa chỉ hay gặp | 45 | Mục 1.3
+Chia đất cho ba nhà: một nhà 10 người, một nhà 5 người, một nhà 2 người. Cấp cho ai cũng lô to như nhau thì phí. **VLSM** là chia lô to nhỏ khác nhau theo nhu cầu.
+
+## Quy tắc: lô lớn cấp trước
+Có `192.168.1.0/24`, cần: LAN A 100 máy, LAN B 50 máy, LAN C 20 máy, một đường nối giữa hai router.
+
+| Nhu cầu | Prefix | Mạng được cấp | Broadcast |
+|---|---|---|---|
+| A: 100 máy | /25 | 192.168.1.0 | 192.168.1.127 |
+| B: 50 máy | /26 | 192.168.1.128 | 192.168.1.191 |
+| C: 20 máy | /27 | 192.168.1.192 | 192.168.1.223 |
+| Nối router | /30 | 192.168.1.224 | 192.168.1.227 |
+
+Mỗi mạng bắt đầu ngay sau broadcast của mạng trước. Cấp từ lớn xuống nhỏ thì các ranh giới luôn khớp, không chồng lên nhau.
+
+## Bốn lỗi địa chỉ kinh điển
+1. **Sai mask**: máy A là `10.1.1.10/24`, máy B là `10.1.1.200/25`. A nghĩ B cùng mạng. B có mạng 128 đến 255 nên nghĩ A khác mạng và gửi qua gateway. Kết quả chập chờn khó hiểu.
+2. **Sai gateway**: máy ping được máy cùng mạng nhưng không ra ngoài. Gateway phải **cùng mạng** với máy.
+3. **Trùng IP**: lúc được lúc không. Máy tính thường báo xung đột địa chỉ.
+4. **Dùng địa chỉ mạng hoặc broadcast cho máy**: thiết bị từ chối hoặc không chạy. Router Cisco báo `Bad mask /27 for address`.
+
+Ngoài ra router không cho hai cổng thuộc hai mạng **chồng nhau**: lỗi `overlaps with`.
+
+## Quy trình tìm lỗi IP
+1. Xem IP, mask, gateway: `ipconfig /all` (Windows), `ip addr` và `ip route` (Linux), `ifconfig` và `netstat -rn` (macOS).
+2. Ping `127.0.0.1`: phần mềm mạng trên máy ổn.
+3. Ping máy cùng mạng: tầng 2 và mask ổn.
+4. Ping gateway: đường ra router ổn.
+5. Ping IP ở xa: định tuyến ổn.
+6. Ping tên miền: DNS ổn.
+
+Bước nào hỏng đầu tiên thì lỗi nằm quanh bước đó.
+
+## Thực hành
+Dựng 1 router nối 2 switch, dùng LAN A và LAN B trong bảng. Khi đã ping được, cố tình đổi mask một máy sang /27, ghi lại triệu chứng, rồi sửa. Tự làm hỏng rồi sửa là cách học nhanh nhất.
+
+? Vì sao VLSM cấp mạng lớn trước?
+= Để các ranh giới luôn khớp bước nhảy và không bị chồng lấn, đỡ lãng phí.
+? Ping được máy cùng mạng nhưng không ra ngoài. Kiểm tra gì trước?
+= Default gateway của máy.
+? Ping IP được, ping tên miền không được. Lỗi ở đâu?
+= DNS.
+? Máy 10.1.1.200/25 có gateway 10.1.1.1 thì sao?
+= Sai, vì gateway nằm ở mạng 10.1.1.0/25, còn máy ở 10.1.1.128/25.
+
+# 9 | IPv6 dễ hiểu | 60 | Mục 1.4
+IPv4 có khoảng 4,3 tỷ địa chỉ, không đủ cho thế giới. IPv6 dài 128 bit, nhiều tới mức không cần tiết kiệm nữa. Thứ khó duy nhất là nhìn hơi lạ.
+
+## Viết gọn địa chỉ
+Địa chỉ gồm 8 nhóm, mỗi nhóm 4 chữ số hệ 16: `2001:0db8:0000:0000:0000:0000:0000:0010`
+1. Bỏ số 0 **đứng đầu** mỗi nhóm: `2001:db8:0:0:0:0:0:10`
+2. Thay **một** dãy nhóm 0 liên tiếp bằng `::` và được `2001:db8::10`
+
+Dấu `::` chỉ được dùng một lần, nếu không sẽ chẳng biết mỗi chỗ thay cho bao nhiêu nhóm.
+
+## Các loại địa chỉ
+| Loại | Bắt đầu bằng | Dùng để |
+|---|---|---|
+| Global unicast | 2000::/3 (đầu 2 hoặc 3) | Đi trên Internet, như IP public |
+| Unique local | fc00::/7 (thường fd) | Nội bộ, như IP private |
+| Link-local | fe80::/10 | Chỉ trong một đường nối, cổng nào cũng có |
+| Multicast | ff00::/8 | Gửi cho một nhóm |
+| Loopback | ::1 | Chính máy mình |
+
+IPv6 **không có broadcast**. Ví dụ `ff02::1` là mọi máy trên đường nối, `ff02::2` là mọi router.
+
+## Chia prefix
+Mạng LAN gần như luôn là **/64**: 64 bit đầu cho mạng, 64 bit sau cho máy. Công ty được cấp /48 sẽ có 16 bit để đánh số mạng con, tức 65.536 mạng. Nhóm thứ tư chính là số mạng con: `2001:db8:1:10::/64` là mạng con số 10 (hệ 16).
+
+## Modified EUI-64
+Cách tự sinh 64 bit phần máy từ MAC 48 bit. Lấy MAC `00:1A:2B:3C:4D:5E`:
+1. Cắt đôi, chèn `FFFE` vào giữa: `001A:2BFF:FE3C:4D5E`
+2. Đảo bit thứ 7 của byte đầu: `00` thành `02`
+3. Kết quả: `021A:2BFF:FE3C:4D5E`
+
+Thấy `ff:fe` ở giữa phần máy là nhận ra ngay EUI-64.
+
+## Máy lấy địa chỉ bằng cách nào
+- **SLAAC**: router phát thông báo **RA** chứa prefix, máy tự ghép phần còn lại.
+- **DHCPv6**: xin từ server.
+- **Đặt tay**.
+
+**NDP** thay cho ARP: máy gửi Neighbor Solicitation để hỏi, nhận Neighbor Advertisement trả lời.
+
+## Cấu hình
+```
+R1(config)# ipv6 unicast-routing
+R1(config)# interface g0/0
+R1(config-if)# ipv6 address 2001:db8:1:10::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+R1# show ipv6 interface brief
+R1# show ipv6 neighbors
+```
+Muốn dùng EUI-64: `ipv6 address 2001:db8:1:10::/64 eui-64`.
+
+## Lỗi hay gặp
+- Quên `ipv6 unicast-routing`: router không định tuyến IPv6 và không phát RA.
+- Hai đầu đường nối khác prefix, ví dụ `:10::` và `:1::`.
+- Sai độ dài prefix: LAN dùng khác /64 thì SLAAC không hoạt động.
+
+? Rút gọn 2001:0db8:0000:0001:0000:0000:0000:00ab.
+= 2001:db8:0:1::ab
+? Địa chỉ bắt đầu bằng fe80 là loại gì?
+= Link-local, chỉ có giá trị trong một đường nối.
+? EUI-64 của MAC 00:1A:2B:3C:4D:5E?
+= 021a:2bff:fe3c:4d5e
+? Giao thức nào thay ARP trong IPv6?
+= NDP, dùng Neighbor Solicitation và Neighbor Advertisement.
+? Lệnh nào bật định tuyến IPv6 trên router?
+= ipv6 unicast-routing
+
+# 10 | TCP, UDP và số cổng | 35 | Nền tảng cho ACL, NAT
+Địa chỉ IP đưa thư tới đúng tòa nhà. **Số cổng (port)** đưa thư tới đúng căn hộ, tức đúng ứng dụng. Một máy chủ vừa chạy web vừa chạy SSH là nhờ vậy.
+
+## TCP và UDP
+| | TCP | UDP |
+|---|---|---|
+| Giống như | Gọi điện: có trả lời mới nói tiếp | Thả tờ rơi: gửi là xong |
+| Thiết lập kết nối | Có, bắt tay 3 bước | Không |
+| Gửi lại khi mất | Có | Không |
+| Đúng thứ tự | Có | Không |
+| Dùng cho | Web, SSH, email, chép file | Thoại, video trực tiếp, DNS |
+
+UDP không "kém" hơn. Gọi thoại mà gửi lại câu nói từ 2 giây trước thì vô ích, nên thà mất một chút.
+
+## Bắt tay 3 bước
+```net
+node c 0 0 Máy khách | cổng 51000
+node s 2 0 Máy chủ | cổng 443
+link c s SYN, SYN-ACK, ACK
+caption Khách: muốn kết nối (SYN). Chủ: đồng ý, còn bạn? (SYN-ACK). Khách: đồng ý (ACK).
+```
+
+Máy khách tự chọn một cổng ngẫu nhiên số lớn làm cổng nguồn. Cổng đích là cổng cố định của dịch vụ. Một kết nối được nhận diện bằng: IP nguồn, cổng nguồn, IP đích, cổng đích và giao thức.
+
+**Window** là lượng dữ liệu bên gửi được phép gửi trước khi chờ xác nhận. Nhờ đó bên nhận không bị quá tải.
+
+## Các cổng cần thuộc
+| Dịch vụ | Cổng | Dịch vụ | Cổng |
+|---|---|---|---|
+| FTP | TCP 20, 21 | DHCP | UDP 67, 68 |
+| SSH, SCP, SFTP | TCP 22 | TFTP | UDP 69 |
+| Telnet | TCP 23 | NTP | UDP 123 |
+| SMTP | TCP 25 | SNMP | UDP 161, 162 |
+| DNS | UDP và TCP 53 | Syslog | UDP 514 |
+| HTTP | TCP 80 | RADIUS | UDP 1812, 1813 |
+| HTTPS | TCP 443 | TACACS+ | TCP 49 |
+
+## Thực hành
+Trên Linux: `ss -tunap` để xem kết nối đang mở. Mở một trang web rồi tìm dòng có cổng đích 443. Thử `nc -vz example.com 443` để kiểm tra một cổng có mở không.
+
+? Ba bước bắt tay TCP theo thứ tự?
+= SYN, SYN-ACK, ACK.
+? SSH, HTTPS, DNS dùng cổng nào?
+= SSH TCP 22, HTTPS TCP 443, DNS UDP và TCP 53.
+? Vì sao gọi thoại dùng UDP?
+= Cần nhanh và đều, gửi lại gói cũ không còn ích gì.
+? Hai tab trình duyệt cùng mở một trang, máy phân biệt bằng gì?
+= Bằng cổng nguồn khác nhau của mỗi kết nối.

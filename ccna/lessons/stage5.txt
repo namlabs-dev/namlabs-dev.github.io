@@ -1,0 +1,434 @@
+# 31 | Nguyên lý Wi-Fi | 50 | Mục 1.5
+Mạng dây như mỗi người một đường dây riêng. Wi-Fi như cả phòng nói chuyện chung một không khí: một người nói thì người khác phải chờ, phòng càng ồn càng khó nghe.
+
+## Ba băng tần
+| Băng | Ưu điểm | Nhược điểm |
+|---|---|---|
+| 2.4 GHz | Đi xa, xuyên tường tốt | Chật, nhiều nhiễu, chỉ 3 kênh sạch |
+| 5 GHz | Nhiều kênh, nhanh | Tầm ngắn hơn, xuyên tường kém hơn |
+| 6 GHz | Rất rộng, ít nhiễu | Tầm ngắn, cần Wi-Fi 6E trở lên |
+
+## Chọn kênh
+Ở 2.4 GHz, chỉ ba kênh **1, 6, 11** không chồng lên nhau (kênh rộng 20 MHz). Các AP cạnh nhau phải dùng kênh khác nhau, xếp như tổ ong.
+
+```net
+node a 0 0 AP 1 | kênh 1
+node b 1 0 AP 2 | kênh 6
+node c 2 0 AP 3 | kênh 11
+node d 3 0 AP 4 | kênh 1
+link a b khác kênh
+link b c khác kênh
+link c d khác kênh
+caption AP 1 và AP 4 dùng lại kênh 1 vì ở đủ xa nhau.
+```
+
+Kênh **rộng** hơn (40, 80, 160 MHz) thì nhanh hơn nhưng ít kênh hơn và dễ chồng lấn. Nơi đông AP thường dùng 20 hoặc 40 MHz.
+
+- **Nhiễu cùng kênh**: hai AP cùng kênh nghe thấy nhau, phải thay phiên nói. Chậm đi.
+- **Nhiễu kênh kề**: kênh chồng nhau một phần, ví dụ 1 và 3. Tệ hơn vì chúng làm hỏng tín hiệu của nhau.
+
+## Tín hiệu mạnh hay yếu
+Đo bằng dBm, là số âm, **càng gần 0 càng mạnh**: -50 rất tốt, -67 đủ cho gọi thoại, -80 rất yếu.
+
+**SNR** là khoảng cách giữa tín hiệu và nhiễu nền. Từ 25 dB trở lên là tốt. Tín hiệu mạnh mà nhiễu cũng mạnh thì vẫn chậm.
+
+Quy tắc nhanh: **+3 dB là gấp đôi** công suất, **+10 dB là gấp mười**.
+
+Sóng gặp vật cản sẽ bị:
+- **Hấp thụ**: tường bê tông, nước, cơ thể người
+- **Phản xạ**: kim loại, gương
+- **Khúc xạ, nhiễu xạ, tán xạ**: bẻ cong hoặc bật ra nhiều hướng
+
+Nguồn nhiễu quen thuộc ở 2.4 GHz: lò vi sóng, Bluetooth, camera không dây, AP nhà hàng xóm.
+
+## Bảo mật
+| Chuẩn | Mã hóa | Đánh giá |
+|---|---|---|
+| WEP | RC4 | Đã bị phá, cấm dùng |
+| WPA | TKIP | Lỗi thời |
+| WPA2 | AES-CCMP | Còn chấp nhận được |
+| WPA3 | AES, SAE thay cho PSK | Nên dùng |
+
+- **Personal**: cả nhà chung một mật khẩu. WPA3 dùng **SAE**, chống được kiểu dò mật khẩu ngoại tuyến.
+- **Enterprise**: mỗi người một tài khoản, dùng **802.1X** với máy chủ RADIUS.
+
+Từ khóa: **SSID** là tên mạng, **BSSID** là MAC của một AP phát SSID đó, **roaming** là chuyển từ AP này sang AP khác mà không rớt mạng.
+
+? Ba kênh không chồng nhau ở 2.4 GHz?
+= 1, 6, 11.
+? -50 dBm và -75 dBm, cái nào mạnh hơn?
+= -50 dBm.
+? WPA3-Personal dùng cơ chế gì thay cho PSK?
+= SAE.
+? Wi-Fi doanh nghiệp xác thực từng người bằng gì?
+= 802.1X với RADIUS.
+? Vì sao phòng đông AP không nên để kênh 80 MHz?
+= Còn ít kênh riêng biệt, AP dễ trùng kênh và gây nhiễu nhau.
+
+# 32 | AP, controller và lỗi kết nối máy trạm | 50 | Mục 1.6, 2.2.b
+"Wi-Fi hỏng rồi!" là câu bạn sẽ nghe nhiều nhất. Phần lớn trường hợp Wi-Fi không hỏng. Bài này cho bạn cách tìm đúng chỗ.
+
+## Hai kiểu triển khai AP
+- **Autonomous (độc lập)**: mỗi AP tự cấu hình. Hợp với nơi có vài AP. Cổng switch là **trunk** nếu nhiều SSID.
+- **Controller-based**: AP "nhẹ" (lightweight), mọi cấu hình nằm ở **WLC**. Đổi một lần, cả trăm AP nhận. AP nối với WLC bằng đường hầm **CAPWAP** (UDP 5246 điều khiển, 5247 dữ liệu).
+
+```net
+node c 0 0 Laptop | SSID nhân viên
+node ap 1 0 AP | cổng access
+node sw 2 0 Switch
+node w 3 0 WLC | cổng trunk
+link c ap Wi-Fi
+link ap sw CAPWAP
+link sw w CAPWAP
+caption Chế độ local: dữ liệu người dùng đi trong đường hầm CAPWAP về WLC rồi mới ra VLAN.
+```
+Ở chế độ **FlexConnect**, AP có thể đưa dữ liệu thẳng ra switch tại chỗ. Lúc đó cổng switch thường là trunk.
+
+## Máy vào Wi-Fi qua bốn cửa
+1. **Tìm thấy và liên kết** với AP (association).
+2. **Xác thực**: đúng mật khẩu hoặc tài khoản.
+3. **Nhận IP** từ DHCP.
+4. **Ra mạng**: gateway, DNS.
+
+Hỏng ở cửa nào thì triệu chứng khác nhau:
+
+| Triệu chứng | Cửa | Kiểm tra |
+|---|---|---|
+| Không thấy tên mạng | 1 | Ngoài vùng phủ, máy không hỗ trợ băng tần, SSID ẩn |
+| Báo sai mật khẩu, kết nối rồi rớt | 2 | Mật khẩu, WPA2 với WPA3 không khớp, chứng chỉ, RADIUS |
+| Đã kết nối nhưng IP là 169.254 | 3 | DHCP, SSID gắn đúng VLAN chưa |
+| Có IP, không vào web | 4 | Gateway, DNS, ACL, trang đăng nhập khách |
+| Chập chờn, chậm | Sóng | RSSI, kênh trùng, quá nhiều máy trên một AP |
+
+## Lệnh trên ba hệ điều hành
+| Việc | Windows | macOS | Linux |
+|---|---|---|---|
+| Xem IP | `ipconfig /all` | `ifconfig` | `ip addr` |
+| Xem gateway | `ipconfig` | `netstat -rn` | `ip route` |
+| Xem DNS | `ipconfig /all` | `scutil --dns` | `resolvectl status` |
+| Xin lại IP | `ipconfig /renew` | Cài đặt mạng | `nmcli con up <tên>` |
+| Xem ARP | `arp -a` | `arp -a` | `ip neigh` |
+| Thông tin Wi-Fi | `netsh wlan show interfaces` | Giữ Option, bấm biểu tượng Wi-Fi | `iw dev <cổng> link` |
+| Dò đường | `tracert` | `traceroute` | `traceroute` |
+
+## Mẹo khoanh vùng
+Cắm dây vào cùng VLAN. Dây chạy, Wi-Fi không: lỗi ở phần vô tuyến hoặc SSID. Cả hai không chạy: lỗi ở VLAN, DHCP, gateway. Một máy bị còn máy bên cạnh ổn: lỗi ở máy đó.
+
+## Thực hành
+Trên máy Linux của bạn, chạy đủ các lệnh cột Linux và ghi lại: IP, gateway, DNS, tín hiệu, kênh đang dùng.
+
+? AP lightweight nói chuyện với WLC bằng giao thức nào?
+= CAPWAP, UDP 5246 và 5247.
+? Đã vào Wi-Fi nhưng IP là 169.254.x.x. Lỗi ở cửa nào?
+= DHCP, có thể do SSID gắn sai VLAN.
+? Cắm dây chạy, Wi-Fi cùng VLAN không chạy. Khoanh vùng ở đâu?
+= Phần vô tuyến, cấu hình SSID hoặc bảo mật Wi-Fi.
+? Lệnh Windows xem tín hiệu Wi-Fi đang kết nối?
+= netsh wlan show interfaces
+
+# 33 | Máy ảo, hypervisor và container | 30 | Mục 1.2
+Bạn đã làm với Docker và Kubernetes nên bài này chủ yếu nối kiến thức sẵn có sang góc nhìn mạng và cách đề thi hỏi.
+
+## Nhà riêng, chung cư, phòng trọ
+- **Máy vật lý**: nhà riêng, một người ở, dùng không hết vẫn phí.
+- **Máy ảo (VM)**: chung cư, mỗi căn đủ bếp và nhà tắm (hệ điều hành riêng).
+- **Container**: phòng trọ, chung bếp (nhân hệ điều hành), mỗi người một phòng khóa riêng. Nhẹ và mở nhanh.
+
+## Hypervisor
+Phần mềm chia phần cứng cho các máy ảo.
+
+| | Type 1 (bare metal) | Type 2 (hosted) |
+|---|---|---|
+| Chạy trên | Trực tiếp phần cứng | Một hệ điều hành có sẵn |
+| Hiệu năng | Cao | Thấp hơn |
+| Dùng ở | Trung tâm dữ liệu | Máy cá nhân, phòng lab |
+| Ví dụ | VMware ESXi, Hyper-V | VirtualBox, VMware Workstation |
+
+## VM và container
+| | VM | Container |
+|---|---|---|
+| Hệ điều hành | Mỗi VM một bản | Dùng chung nhân của máy chủ |
+| Kích thước | GB | MB |
+| Khởi động | Hàng chục giây tới vài phút | Vài giây hoặc nhanh hơn |
+| Cách ly | Mạnh hơn | Yếu hơn |
+
+## Góc nhìn mạng
+Trong máy chủ có một **switch ảo (vSwitch)**. Mỗi VM có card mạng ảo với MAC riêng, cắm vào switch ảo.
+
+```net
+node v1 0 0 VM web | VLAN 10
+node v2 0 1 VM database | VLAN 20
+node vs 1 0 Switch ảo | trong máy chủ
+node sw 2 0 Switch thật | cổng trunk
+link v1 vs
+link v2 vs
+link vs sw trunk
+caption Một dây vật lý chở nhiều VLAN của nhiều VM. Vì vậy cổng nối máy chủ ảo hóa thường là trunk.
+```
+
+Hệ quả cho người làm mạng:
+- Cổng switch thấy **nhiều MAC**. Port security tối đa 1 MAC sẽ khóa nhầm cổng.
+- Hai VM cùng VLAN trên cùng máy chủ nói chuyện **không ra tới switch thật**, nên bắt gói ở switch thật không thấy.
+- Container thường nằm sau NAT của máy chủ: `-p 8080:80` chính là mở cổng bằng PAT ở bài 26.
+
+## Thực hành
+Chạy `docker network inspect bridge` để xem subnet và gateway của mạng bridge. Chạy `ip addr show docker0`: đó chính là gateway của các container.
+
+? Type 1 khác Type 2 ở đâu?
+= Type 1 chạy trực tiếp trên phần cứng, type 2 chạy trên một hệ điều hành.
+? Container dùng chung gì với máy chủ mà VM thì không?
+= Nhân hệ điều hành.
+? Vì sao cổng nối máy chủ ảo hóa thường là trunk?
+= Vì các VM trên đó thuộc nhiều VLAN khác nhau.
+? Thành phần nào nối các VM trong một máy chủ?
+= Switch ảo (vSwitch).
+
+# 34 | SNMP và syslog: theo dõi mạng | 40 | Mục 5.4, 5.6
+Bạn không thể ngồi nhìn 200 thiết bị cả ngày. SNMP là máy đo huyết áp định kỳ, syslog là nhật ký thiết bị tự viết.
+
+## SNMP
+- **Manager (NMS)**: phần mềm giám sát.
+- **Agent**: chạy trên router, switch.
+- **MIB**: cây thông tin, mỗi mục có mã số **OID**, ví dụ nhiệt độ hay lưu lượng cổng.
+
+```net
+node m 0 0 NMS | phần mềm giám sát
+node a 2 0 Router | agent
+link m a Get 161, Trap 162
+caption NMS hỏi định kỳ qua UDP 161. Có sự cố thì thiết bị chủ động báo qua UDP 162.
+```
+
+| Thông điệp | Ai gửi | Để làm gì |
+|---|---|---|
+| Get, GetNext, GetBulk | Manager | Đọc thông tin |
+| Set | Manager | Thay đổi cấu hình |
+| Trap | Agent | Báo sự cố, không cần xác nhận |
+| Inform | Agent | Báo sự cố, có xác nhận |
+
+| Phiên bản | Bảo mật |
+|---|---|
+| v2c | Chuỗi "community" gửi không mã hóa |
+| v3 | Có xác thực và mã hóa |
+
+SNMPv3 có ba mức: `noAuthNoPriv`, `authNoPriv`, `authPriv`. Mức cuối vừa xác thực vừa mã hóa, nên dùng.
+
+## Đọc một dòng syslog
+```
+*Dec 24 09:15:02.123: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+```
+| Phần | Giá trị | Ý nghĩa |
+|---|---|---|
+| Facility | LINK | Bộ phận tạo ra thông điệp |
+| Severity | 3 | Mức nghiêm trọng |
+| Mnemonic | UPDOWN | Tên ngắn của sự kiện |
+| Description | Interface… | Mô tả |
+
+Ngoài ra, khi gửi lên máy chủ syslog còn có giá trị facility theo chuẩn, Cisco IOS mặc định là `local7`.
+
+## Tám mức nghiêm trọng
+| Số | Tên | Dễ hiểu |
+|---|---|---|
+| 0 | Emergency | Hệ thống không dùng được |
+| 1 | Alert | Phải xử lý ngay |
+| 2 | Critical | Nguy kịch |
+| 3 | Error | Lỗi |
+| 4 | Warning | Cảnh báo |
+| 5 | Notification | Bình thường nhưng đáng chú ý |
+| 6 | Informational | Thông tin |
+| 7 | Debugging | Chi tiết để dò lỗi |
+
+**Số càng nhỏ càng nặng.** Câu nhớ: **E**very **A**wesome **C**isco **E**ngineer **W**ill **N**eed **I**ce cream **D**aily.
+
+Đặt mức 4 nghĩa là nhận từ 0 đến 4:
+```
+R1(config)# logging host 10.0.0.20
+R1(config)# logging trap warnings
+R1(config)# service timestamps log datetime msec
+R1(config)# ntp server 10.0.0.30
+R1# show logging
+```
+**NTP** giữ đồng hồ các thiết bị giống nhau. Giờ lệch thì nhật ký của mười thiết bị không ghép lại được thành câu chuyện.
+
+Khi SSH mà không thấy log hiện ra: gõ `terminal monitor`.
+
+? Mức syslog nào nặng nhất?
+= 0, Emergency.
+? logging trap warnings thì gửi những mức nào?
+= Từ 0 đến 4.
+? Trong %LINK-3-UPDOWN, số 3 và chữ LINK là gì?
+= 3 là severity (Error), LINK là facility.
+? SNMP Trap và Inform khác nhau ở đâu?
+= Inform cần xác nhận, trap thì không.
+? Mức bảo mật cao nhất của SNMPv3?
+= authPriv, có xác thực và mã hóa.
+
+# 35 | Tự động hóa, controller và Ansible | 50 | Mục 5.3, 5.5
+Đổi mật khẩu trên 1 switch mất 2 phút. Trên 300 switch là 10 giờ, cộng vài lỗi gõ nhầm. Tự động hóa sinh ra vì vậy.
+
+## Năm cách quản lý mạng
+| Cách | Hình dung | Ví dụ |
+|---|---|---|
+| Device-based | Vào từng máy gõ lệnh | SSH, giao diện web của máy |
+| Cloud-based | Điều khiển qua trang web của hãng | Cisco Meraki |
+| Controller-based | Một bộ não trung tâm tại chỗ | Catalyst Center, WLC |
+| Automation-based | Chạy kịch bản lên nhiều máy | Ansible, Python |
+| Infrastructure as code | Cấu hình là file trong Git, duyệt rồi mới áp dụng | Terraform, Ansible kèm Git và CI/CD |
+
+## Ba mặt phẳng
+- **Data plane**: chuyển gói. Người bốc hàng.
+- **Control plane**: tính đường đi, như OSPF, STP. Người lập kế hoạch.
+- **Management plane**: quản trị, như SSH, SNMP. Văn phòng.
+
+Mạng dùng controller đưa một phần control plane về trung tâm:
+
+```net
+node app 1 0 Ứng dụng | kịch bản, cổng quản lý
+node c 1 1 Controller | bộ não
+node s1 0 2 Switch
+node s2 2 2 Router
+link app c northbound (REST)
+link c s1 southbound
+link c s2 southbound
+caption Northbound API nói chuyện với phần mềm. Southbound API nói chuyện với thiết bị.
+```
+Southbound thường gặp: NETCONF, RESTCONF, SSH, SNMP.
+
+## Ansible
+Vì sao được ưa chuộng: **không cần cài agent**, chỉ cần SSH. Viết bằng YAML dễ đọc. Chạy từ một máy điều khiển.
+
+**Inventory**, danh sách thiết bị:
+```
+[switches]
+sw1 ansible_host=10.0.0.11
+sw2 ansible_host=10.0.0.12
+
+[switches:vars]
+ansible_connection=ansible.netcommon.network_cli
+ansible_network_os=cisco.ios.ios
+```
+
+**Playbook**, việc cần làm:
+```
+---
+- name: Kiem tra va tao VLAN
+  hosts: switches
+  gather_facts: false
+  tasks:
+    - name: Xem trang thai cong
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief
+      register: ket_qua
+
+    - name: In ket qua
+      ansible.builtin.debug:
+        var: ket_qua.stdout_lines
+
+    - name: Tao VLAN 30
+      cisco.ios.ios_config:
+        parents: vlan 30
+        lines:
+          - name KHACH
+```
+Chạy: `ansible-playbook -i inventory.ini vlan.yml`. Thêm `--check` để chạy thử, chưa thay đổi thật.
+
+- `ios_command` để **chạy lệnh** xem. `ios_config` để **sửa cấu hình**.
+- **Idempotent**: chạy lần hai, thứ gì đã đúng thì để yên. Kết quả báo `ok`, chỉ báo `changed` khi có sửa.
+- Mật khẩu cất trong **Ansible Vault**, không viết thẳng vào file.
+
+## JSON và YAML
+```
+{ "vlan": 30, "ten": "KHACH", "cong": ["g0/1", "g0/2"] }
+```
+`{}` là đối tượng gồm các cặp khóa và giá trị, `[]` là danh sách. YAML diễn đạt cùng nội dung bằng thụt đầu dòng, chỉ dùng dấu cách, không dùng Tab.
+
+? Ansible có cần cài phần mềm lên thiết bị không?
+= Không, nó dùng SSH (agentless).
+? Module nào chạy lệnh show trên thiết bị Cisco IOS?
+= cisco.ios.ios_command
+? Northbound và southbound API khác nhau thế nào?
+= Northbound nối controller với ứng dụng, southbound nối controller với thiết bị.
+? Idempotent nghĩa là gì?
+= Chạy lại nhiều lần vẫn cho cùng kết quả, không sửa thứ đã đúng.
+? Infrastructure as code khác viết script lẻ ở đâu?
+= Cấu hình là file có quản lý phiên bản, được duyệt, và là nguồn chuẩn để áp dụng.
+
+# 36 | AI trong vận hành mạng | 40 | Mục 5.1, 5.2
+Đây là phần mới của v2.0. Đề không bắt bạn xây AI, mà hỏi: dùng AI cho đúng, an toàn, và biết khi nào không tin nó.
+
+## Ba loại cần phân biệt
+| Loại | Làm gì | Ví dụ trong mạng |
+|---|---|---|
+| AI dự đoán | Học từ dữ liệu, tìm bất thường | Báo lưu lượng lạ, đoán cổng sắp hỏng |
+| AI tạo sinh | Sinh văn bản, mã | Viết mẫu cấu hình, giải thích log |
+| Agentic AI | Tự lập kế hoạch và **hành động** nhiều bước | Nhận cảnh báo, tự kiểm tra, đề xuất hoặc thực hiện sửa |
+
+## Agentic AI
+Điểm khác: AI tạo sinh **trả lời**, agent **làm**. Một vòng làm việc:
+
+```net
+node g 0 0 Mục tiêu | VLAN 20 mất mạng
+node o 1 0 Quan sát | chạy lệnh show
+node t 2 0 Suy luận | trunk thiếu VLAN
+node a 3 0 Hành động | chờ người duyệt
+link g o
+link o t
+link t a
+caption Agent lặp vòng quan sát, suy luận, hành động. Thay đổi quan trọng cần người duyệt.
+```
+
+Dùng an toàn:
+- **Quyền tối thiểu**: bắt đầu bằng quyền chỉ đọc.
+- **Người duyệt** trước khi thay đổi mạng thật.
+- **Ghi nhật ký** mọi hành động.
+- Có **đường lui** khi hỏng.
+
+## Viết prompt tốt
+| Thành phần | Trả lời câu hỏi | Ví dụ |
+|---|---|---|
+| Persona | AI đóng vai ai? | Bạn là kỹ sư mạng có kinh nghiệm IOS XE |
+| Instructions | Làm việc gì, giới hạn nào? | Tìm nguyên nhân OSPF không kết bạn, chưa đề xuất thay đổi |
+| Bối cảnh | Cần biết gì? | Kết quả lệnh show của hai router |
+| Output format | Trả kết quả dạng nào? | Bảng gồm nguyên nhân, bằng chứng, lệnh kiểm tra |
+| Data classification | Dữ liệu này được gửi đi không? | Đã thay IP thật, bỏ mật khẩu |
+
+**Prompt kém**: "OSPF của tôi hỏng, sửa giúp."
+
+**Prompt tốt**:
+```
+Bạn là kỹ sư mạng thành thạo Cisco IOS XE.
+R1 và R2 nối trực tiếp nhưng không lên trạng thái Full.
+Dưới đây là kết quả "show ip ospf interface" của hai router,
+địa chỉ đã được thay bằng địa chỉ mẫu.
+Hãy so sánh và liệt kê tối đa 3 nguyên nhân, xếp theo khả năng.
+Trả về bảng: nguyên nhân | bằng chứng trong dữ liệu | lệnh kiểm tra.
+Nếu dữ liệu không đủ để kết luận, hãy nói rõ còn thiếu gì.
+```
+
+## Phân loại dữ liệu
+Trước khi dán bất cứ thứ gì vào AI, hãy hỏi: thông tin này thuộc loại nào?
+- **Công khai**: gửi được.
+- **Nội bộ**: chỉ gửi vào công cụ công ty đã duyệt.
+- **Mật**: mật khẩu, khóa, chuỗi community, cấu hình đầy đủ, dữ liệu khách hàng. Không gửi vào dịch vụ công cộng.
+
+## Kiểm tra câu trả lời
+AI có thể **bịa** (hallucination): một lệnh trông rất thật nhưng không tồn tại, hoặc đúng cho hãng khác. Luôn:
+1. Đối chiếu tài liệu chính hãng.
+2. Thử trong lab trước.
+3. Tự hỏi: nếu lệnh này sai thì hỏng những gì?
+
+Đề v2.0 nói rõ có thể đưa cho bạn **khuyến nghị của AI** và hỏi nó có đúng không. Cách trả lời: so khuyến nghị với kết quả lệnh show đi kèm, dùng kiến thức của 35 bài trước. Bằng chứng luôn thắng lời khuyên.
+
+## Thực hành
+Lấy kết quả `show interfaces trunk` trong lab, viết prompt đủ năm thành phần để nhờ AI tìm lỗi. Cố tình tạo lỗi trước để biết AI đúng hay sai.
+
+? Agentic AI khác AI tạo sinh thông thường ở đâu?
+= Nó tự lập kế hoạch và thực hiện hành động nhiều bước để đạt mục tiêu, không chỉ trả lời.
+? Kể các thành phần của một prompt tốt.
+= Persona, instructions, bối cảnh, output format, và cân nhắc data classification.
+? Có nên dán running-config đầy đủ vào AI công cộng không?
+= Không, nó chứa thông tin mật như mật khẩu, khóa và sơ đồ địa chỉ.
+? AI khuyên một lệnh lạ. Làm gì trước khi dùng?
+= Đối chiếu tài liệu chính hãng, thử trong lab, có người duyệt và đường lui.
+? Hai nguyên tắc khi cho agent truy cập thiết bị thật?
+= Quyền tối thiểu và người duyệt trước khi thay đổi.

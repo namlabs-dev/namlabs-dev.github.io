@@ -1,0 +1,355 @@
+# 19 | Đọc bảng định tuyến | 50 | Mục 3.1
+Router giống người đứng ở ngã tư với một tấm bảng chỉ đường. Gói tới, router tra bảng, chỉ sang đúng hướng rồi quên luôn. Mỗi router chỉ quyết định **chặng kế tiếp**.
+
+## Một dòng nói lên điều gì
+```
+O    10.2.2.0/24 [110/20] via 10.0.12.2, 00:05:11, GigabitEthernet0/1
+```
+| Phần | Ý nghĩa |
+|---|---|
+| `O` | Học từ OSPF |
+| `10.2.2.0/24` | Mạng đích |
+| `110` | Administrative distance (AD): độ tin cậy của nguồn |
+| `20` | Metric: chi phí đường đi |
+| `via 10.0.12.2` | Next hop: router kế tiếp |
+| `GigabitEthernet0/1` | Cổng đi ra |
+
+Mã khác: `C` nối trực tiếp, `L` địa chỉ của chính cổng (/32), `S` static, `S*` đường mặc định, `D` EIGRP, `B` BGP, `R` RIP.
+
+## Ba quy tắc, đúng thứ tự
+**1. Prefix dài nhất thắng** khi chuyển gói. Chi tiết hơn thì đúng hơn. Ví dụ đích `10.1.1.5`, bảng có:
+
+| Đường | Khớp? |
+|---|---|
+| 0.0.0.0/0 | Có |
+| 10.0.0.0/8 | Có |
+| 10.1.1.0/24 | Có, dài nhất: **được chọn** |
+| 10.1.2.0/24 | Không |
+
+**2. AD nhỏ nhất** quyết định khi **cùng một prefix** được học từ nhiều nguồn: chỉ nguồn tin cậy hơn được vào bảng.
+
+**3. Metric nhỏ nhất** quyết định khi cùng prefix, cùng nguồn. Bằng nhau thì dùng cả hai và chia tải (ECMP).
+
+> Lỗi tư duy phổ biến: tưởng AD thấp là luôn thắng. Không phải. Một route OSPF /24 vẫn thắng static /16 vì prefix dài hơn, bất kể AD.
+
+## Bảng AD cần thuộc
+| Nguồn | AD |
+|---|---|
+| Nối trực tiếp | 0 |
+| Static | 1 |
+| eBGP | 20 |
+| EIGRP (nội bộ) | 90 |
+| OSPF | 110 |
+| RIP | 120 |
+| iBGP | 200 |
+
+## Khi không có đường nào khớp
+Có default route thì đi đường đó. Không có thì router **bỏ gói** và gửi ICMP báo không tới được.
+
+Muốn biết router sẽ chọn dòng nào: `show ip route 10.1.1.5`.
+
+## Thực hành
+Trong một lab đã có định tuyến, tự đoán next hop cho 5 địa chỉ đích, rồi kiểm tra bằng `show ip route` kèm từng địa chỉ.
+
+? Trong [110/20], hai số là gì?
+= 110 là administrative distance, 20 là metric.
+? Có 10.0.0.0/8 static và 10.1.1.0/24 OSPF, gói tới 10.1.1.5 đi đường nào?
+= Đường OSPF /24, vì prefix dài nhất thắng trước.
+? AD của connected, static, OSPF?
+= 0, 1, 110.
+? Khi nào router xét tới metric?
+= Khi cùng prefix và cùng nguồn học.
+? Không có route khớp và không có default route thì sao?
+= Router bỏ gói.
+
+# 20 | Static route | 50 | Mục 3.2
+Static route là bạn tự tay viết biển chỉ đường. Đơn giản, chắc chắn, không tốn tài nguyên, nhưng đường đổi thì phải tự sửa.
+
+## Cú pháp
+`ip route` + mạng đích + mask + next hop
+
+```net
+node a 0 0 LAN A | 10.1.1.0/24
+node r1 1 0 R1 | 10.0.12.1
+node r2 2 0 R2 | 10.0.12.2
+node b 3 0 LAN B | 10.2.2.0/24
+link a r1
+link r1 r2 10.0.12.0/30
+link r2 b
+caption R1 cần biết đường tới LAN B, và R2 cũng cần biết đường về LAN A.
+```
+
+```
+R1(config)# ip route 10.2.2.0 255.255.255.0 10.0.12.2
+R2(config)# ip route 10.1.1.0 255.255.255.0 10.0.12.1
+```
+> Luôn nghĩ **hai chiều**. Thiếu đường về là lỗi số một: gói tới nơi nhưng trả lời không quay lại được.
+
+## Bốn loại trong đề
+**Network route**: tới một mạng, như trên.
+
+**Host route**: tới đúng một máy, mask /32.
+```
+R1(config)# ip route 10.2.2.50 255.255.255.255 10.0.12.2
+```
+**Default route**: mọi đích không biết, thường trỏ ra nhà mạng.
+```
+R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
+```
+**Floating static**: đường dự phòng. Đặt AD cao hơn đường chính, bình thường nó "nổi" bên ngoài bảng, đường chính mất thì mới xuất hiện. Ví dụ dự phòng cho OSPF (110):
+```
+R1(config)# ip route 10.2.2.0 255.255.255.0 10.0.99.2 120
+```
+
+## IPv6
+```
+R1(config)# ipv6 unicast-routing
+R1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2
+R1(config)# ipv6 route ::/0 2001:db8:12::2
+R1(config)# ipv6 route 2001:db8:3::/64 g0/1 fe80::2
+```
+Next hop là link-local thì **bắt buộc** ghi thêm cổng ra, vì địa chỉ fe80 có thể trùng nhau ở nhiều cổng.
+
+## Static route không hiện trong bảng?
+1. Cổng ra đang down.
+2. Router không biết đường tới next hop.
+3. Đã có nguồn khác AD thấp hơn.
+4. Gõ sai mạng hoặc mask.
+
+Route có trong bảng mà vẫn không thông: kiểm tra next hop có đúng không, đường về, rồi tới ACL. Hai router có default trỏ vào nhau sẽ gây **vòng lặp định tuyến**, traceroute thấy hai địa chỉ lặp đi lặp lại.
+
+## Thực hành
+Dựng 3 router nối thành hàng, mỗi router một LAN. Viết đủ static route để mọi LAN ping được nhau. Sau đó thêm đường dự phòng dạng floating static, tắt đường chính và xem bảng thay đổi.
+
+? Viết default route IPv4 tới 203.0.113.1.
+= ip route 0.0.0.0 0.0.0.0 203.0.113.1
+? Floating static hoạt động nhờ đâu?
+= Đặt AD cao hơn đường chính nên chỉ vào bảng khi đường chính mất.
+? Next hop IPv6 là link-local thì cần thêm gì?
+= Cổng ra.
+? Gói tới đích nhưng ping vẫn thất bại, nghĩ tới gì trước?
+= Thiếu route chiều về.
+? Host route có mask nào?
+= /32 với IPv4, /128 với IPv6.
+
+# 21 | OSPF hoạt động thế nào | 60 | Mục 3.3
+Static route giống biển báo cố định. OSPF giống ứng dụng bản đồ: mỗi router báo tình trạng đường quanh mình, ai cũng ghép được **tấm bản đồ đầy đủ**, rồi tự tính đường ngắn nhất. Đường đứt thì bản đồ cập nhật.
+
+## Ba việc OSPF làm
+1. **Kết bạn**: gửi gói Hello để tìm router bên cạnh.
+2. **Trao đổi bản đồ**: chia sẻ các mẩu thông tin gọi là **LSA**, lưu vào **LSDB**. Mọi router trong cùng area có LSDB giống nhau.
+3. **Tính đường**: chạy thuật toán SPF (Dijkstra), đưa đường tốt nhất vào bảng định tuyến.
+
+**Area** là nhóm router chung một bản đồ. CCNA chỉ cần một area, thường là **area 0**.
+
+## Điều kiện kết bạn
+Hai đầu phải **giống nhau**:
+- Cùng subnet và mask
+- Cùng area
+- Cùng Hello và Dead timer (mặc định 10 và 40 giây trên Ethernet)
+- Cùng MTU (lệch thì kẹt ở ExStart/Exchange)
+- Cùng thông tin xác thực, nếu có
+
+Và phải **khác nhau**: Router ID. **Process ID** không cần giống, nó chỉ có nghĩa trong nội bộ router.
+
+## Các trạng thái
+Down, Init, 2-Way, ExStart, Exchange, Loading, **Full**.
+- **Full**: đã đồng bộ xong.
+- **2-Way**: bình thường giữa hai router đều không phải DR/BDR.
+- Kẹt ở **Init**: tôi nghe bạn, nhưng bạn không nghe tôi.
+- Kẹt ở **ExStart**: nghi lệch MTU.
+
+## Router ID
+Là "tên" dạng IPv4, chọn theo thứ tự:
+1. Đặt tay bằng `router-id`
+2. IP lớn nhất trong các loopback đang up
+3. IP lớn nhất trong các cổng khác đang up
+
+Nên luôn đặt tay. Đổi Router ID xong phải `clear ip ospf process` mới có tác dụng.
+
+## DR và BDR
+Năm router cùng cắm vào một switch, ai cũng trao đổi với ai thì tốn 10 cặp. OSPF bầu một "lớp trưởng" **DR** và "lớp phó" **BDR**, mọi người chỉ trao đổi đầy đủ với hai người này.
+
+```net
+node dr 1 0 R1 | DR
+node b 0 1 R2 | BDR
+node c 1 1 R3 | DROTHER
+node d 2 1 R4 | DROTHER
+link dr b Full
+link dr c Full
+link dr d Full
+caption R3 và R4 với nhau chỉ dừng ở 2-Way. Như vậy là đúng, không phải lỗi.
+```
+
+- Ưu tiên **priority cao nhất** (mặc định 1), bằng nhau thì **Router ID cao nhất**. Priority 0 thì không tham gia bầu.
+- Không cướp ngôi: router mạnh hơn vào sau vẫn phải chờ bầu lại.
+- Đường nối **point-to-point** không cần DR.
+
+## Cost
+Cost = băng thông tham chiếu (100 Mbps) chia băng thông cổng, tối thiểu 1. Vì vậy 100 Mbps, 1 Gbps và 10 Gbps đều ra **1**. Hãy sửa giống nhau trên mọi router: `auto-cost reference-bandwidth 100000`.
+
+? Những gì phải khớp để hai router OSPF kết bạn?
+= Subnet và mask, area, hello/dead timer, MTU, xác thực.
+? Process ID có cần giống nhau không?
+= Không, nó chỉ có ý nghĩa nội bộ.
+? DR được bầu theo tiêu chí nào?
+= Priority cao nhất, bằng nhau thì Router ID cao nhất.
+? Hai DROTHER ở trạng thái 2-Way có phải lỗi không?
+= Không, đó là trạng thái bình thường.
+? Thứ tự chọn Router ID?
+= Đặt tay, rồi loopback IP lớn nhất, rồi IP cổng lớn nhất.
+
+# 22 | Cấu hình OSPFv2 và OSPFv3 | 60 | Mục 3.3
+Hiểu lý thuyết rồi thì phần gõ lệnh khá ngắn. Bài này làm một lab đầy đủ cho cả IPv4 và IPv6.
+
+## Wildcard mask
+OSPF và ACL dùng **wildcard mask**, là mask đảo ngược: lấy 255 trừ từng octet.
+
+| Prefix | Mask | Wildcard |
+|---|---|---|
+| /24 | 255.255.255.0 | 0.0.0.255 |
+| /26 | 255.255.255.192 | 0.0.0.63 |
+| /30 | 255.255.255.252 | 0.0.0.3 |
+| /32 | 255.255.255.255 | 0.0.0.0 |
+
+Bit 0 nghĩa là "phải khớp", bit 1 nghĩa là "bỏ qua".
+
+## OSPFv2: hai cách bật
+**Cách 1: lệnh network.** Câu lệnh nghĩa là: bật OSPF trên **cổng nào có IP khớp**.
+```
+R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)# network 10.1.1.0 0.0.0.255 area 0
+R1(config-router)# passive-interface g0/0
+```
+**Cách 2: bật ngay trên cổng.** Rõ ràng hơn, ít nhầm hơn.
+```
+R1(config)# interface g0/1
+R1(config-if)# ip ospf 1 area 0
+R1(config-if)# ip ospf network point-to-point
+```
+
+**passive-interface**: vẫn quảng bá mạng LAN đó nhưng không gửi Hello ra. Dùng cho cổng chỉ có người dùng. Đặt nhầm vào cổng nối router thì mất láng giềng.
+
+## Các tùy chỉnh
+```
+R1(config-if)# ip ospf priority 100
+R1(config-if)# ip ospf cost 10
+R1(config-router)# default-information originate
+```
+Lệnh cuối chia sẻ default route cho các router khác, khi bản thân router đã có default route.
+
+## OSPFv3 cho IPv6
+```
+R1(config)# ipv6 unicast-routing
+R1(config)# ipv6 router ospf 1
+R1(config-rtr)# router-id 1.1.1.1
+R1(config-rtr)# exit
+R1(config)# interface g0/1
+R1(config-if)# ipv6 ospf 1 area 0
+```
+Khác biệt chính so với v2:
+- Bật trên cổng, không có lệnh network.
+- Router ID **vẫn là dạng IPv4**. Router chỉ có IPv6 thì **phải đặt tay**.
+- Láng giềng nói chuyện bằng địa chỉ link-local, nên next hop trong bảng là `fe80::`.
+
+## Kiểm tra
+```
+R1# show ip ospf neighbor
+Neighbor ID   Pri   State      Dead Time   Address      Interface
+2.2.2.2         1   FULL/DR    00:00:35    10.0.12.2    Gi0/1
+
+R1# show ip ospf interface brief
+R1# show ip route ospf
+R1# show ip protocols
+R1# show ipv6 ospf neighbor
+```
+`FULL/DR` nghĩa là quan hệ đã đầy đủ và **láng giềng** là DR. Trên đường point-to-point sẽ thấy `FULL/ -`.
+
+## Không thấy láng giềng?
+1. Ping được nhau chưa?
+2. Cổng có trong `show ip ospf interface brief` không?
+3. Area, timer, mask khớp không? Xem `show ip ospf interface g0/1`.
+4. Cổng có bị passive không?
+5. Trùng Router ID không?
+
+## Thực hành
+Ba router nối tam giác, mỗi router một LAN. Bật OSPFv2 cho đủ. Tắt một đường và xem đường mới xuất hiện. Sau đó thêm IPv6 và OSPFv3 lên cùng lab.
+
+? Wildcard của /26?
+= 0.0.0.63
+? Lệnh network trong OSPF thật ra làm gì?
+= Bật OSPF trên những cổng có IP khớp, và quảng bá mạng của các cổng đó.
+? passive-interface có tác dụng gì?
+= Ngừng gửi Hello ra cổng đó nhưng vẫn quảng bá mạng của cổng.
+? Router chỉ có IPv6 chạy OSPFv3 cần đặt tay gì?
+= Router ID dạng IPv4.
+? FULL/DR trong show ip ospf neighbor cho biết gì?
+= Đã đồng bộ đầy đủ, và router láng giềng đang là DR.
+
+# 23 | HSRP và VRRP: gateway dự phòng | 40 | Mục 3.4
+Mỗi máy chỉ khai báo **một** default gateway. Router đó hỏng thì cả tầng mất mạng, dù bên cạnh còn router khác khỏe mạnh. Giải pháp: hai router cùng đóng vai **một router ảo**.
+
+## Ý tưởng
+```net
+node pc 0 0 Các PC | gateway .1
+node a 1 0 R1 Active | thật .2, ảo .1
+node b 1 1 R2 Standby | thật .3
+node n 2 0 Internet
+link pc a đang dùng
+link pc b dự phòng
+link a n
+link b n
+caption PC chỉ biết địa chỉ ảo .1. R1 hỏng thì R2 nhận địa chỉ ảo và MAC ảo, PC không phải đổi gì.
+```
+
+Hai router chia sẻ **IP ảo** và **MAC ảo**. Khi đổi vai, router mới gửi gratuitous ARP để các switch cập nhật bảng MAC.
+
+## So sánh
+| | HSRP | VRRP |
+|---|---|---|
+| Nguồn gốc | Cisco | Chuẩn mở |
+| Tên vai trò | Active / Standby | Master / Backup |
+| Priority mặc định | 100 | 100 |
+| Preempt (đòi lại vai) | Mặc định **tắt** | Mặc định **bật** |
+| MAC ảo | v1 `0000.0c07.acXX`, v2 `0000.0c9f.fXXX` | `0000.5e00.01XX` |
+| Multicast | v1 224.0.0.2, v2 224.0.0.102 | 224.0.0.18 |
+
+XX là số nhóm viết dạng hệ 16. Router **priority cao nhất** làm chính, bằng nhau thì **IP cao nhất** thắng.
+
+## Cấu hình để hiểu kết quả
+Đề chỉ yêu cầu đọc trạng thái, nhưng tự dựng một lần sẽ nhớ lâu.
+```
+R1(config-if)# ip address 192.168.1.2 255.255.255.0
+R1(config-if)# standby version 2
+R1(config-if)# standby 1 ip 192.168.1.1
+R1(config-if)# standby 1 priority 110
+R1(config-if)# standby 1 preempt
+```
+
+## Đọc trạng thái
+```
+R1# show standby brief
+Interface   Grp  Pri P State    Active      Standby         Virtual IP
+Gi0/0       1    110 P Active   local       192.168.1.3     192.168.1.1
+```
+- `P` là có bật preempt.
+- `Active local`: chính router này đang làm chính.
+- Trên R2 phải thấy `Standby`. Nếu **cả hai đều Active** thì chúng không nghe thấy nhau: kiểm tra VLAN, trunk, số nhóm, version, ACL.
+
+Với VRRP dùng `show vrrp brief`.
+
+## Tình huống hay ra đề
+R1 (priority 110) hỏng, R2 lên thay. R1 sống lại nhưng vẫn là Standby. Vì sao? Vì chưa bật **preempt** trên R1.
+
+? Host dùng địa chỉ nào làm gateway khi có HSRP?
+= Địa chỉ IP ảo của nhóm.
+? R1 priority cao hơn, sống lại nhưng không giành lại vai Active. Thiếu gì?
+= standby preempt trên R1.
+? Cả hai router đều Active nghĩa là gì?
+= Chúng không nhận được Hello của nhau, thường do lỗi tầng 2 hoặc lệch cấu hình nhóm.
+? VRRP gọi router chính và phụ là gì?
+= Master và Backup.
+? Bằng priority thì router nào thắng?
+= Router có IP cổng cao hơn.

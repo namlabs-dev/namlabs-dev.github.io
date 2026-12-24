@@ -1,0 +1,493 @@
+# 11 | VLAN: chia một switch thành nhiều mạng | 45 | Mục 2.2
+Một tầng văn phòng có kế toán, kỹ thuật và khách. Bạn không muốn khách nhìn thấy máy kế toán, nhưng cũng không muốn mua ba switch. **VLAN** dựng những bức tường vô hình trong một switch, biến nó thành nhiều switch riêng.
+
+## VLAN mang lại gì
+- **An toàn**: máy khác VLAN không nói chuyện trực tiếp được.
+- **Gọn**: broadcast chỉ lan trong VLAN đó.
+- **Linh hoạt**: đổi phòng ban bằng lệnh, không phải kéo lại dây.
+
+Nhớ công thức: **1 VLAN = 1 broadcast domain = 1 subnet**. VLAN 10 thường đi với `192.168.10.0/24`, VLAN 20 với `192.168.20.0/24`.
+
+```net
+node a 0 0 PC kế toán | VLAN 10
+node b 0 1 PC kỹ thuật | VLAN 20
+node sw 1 0 Switch | 2 VLAN
+node c 2 0 PC kế toán | VLAN 10
+node d 2 1 PC kỹ thuật | VLAN 20
+link a sw
+link b sw
+link sw c
+link sw d
+caption Cùng một switch nhưng VLAN 10 chỉ nói chuyện với VLAN 10, VLAN 20 chỉ với VLAN 20.
+```
+
+## Access port
+Cổng nối tới máy người dùng gọi là **access port**, thuộc đúng một VLAN dữ liệu. Máy tính không hề biết mình ở VLAN nào.
+
+```
+SW1(config)# vlan 10
+SW1(config-vlan)# name KE-TOAN
+SW1(config-vlan)# exit
+SW1(config)# interface range g0/1 - 5
+SW1(config-if-range)# switchport mode access
+SW1(config-if-range)# switchport access vlan 10
+SW1# show vlan brief
+```
+
+## Điện thoại IP: hai VLAN trên một cổng
+Điện thoại IP thường có cổng phụ để cắm PC. Một cổng switch phục vụ cả hai: dữ liệu PC đi VLAN thường, tiếng nói đi **voice VLAN** để được ưu tiên.
+
+```
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport access vlan 10
+SW1(config-if)# switchport voice vlan 110
+```
+
+## Những điều dễ quên
+- Mọi cổng mặc định thuộc **VLAN 1**. Nên chuyển người dùng sang VLAN khác.
+- VLAN thường: 1 đến 1005. VLAN mở rộng: 1006 đến 4094.
+- Xóa một VLAN mà chưa chuyển cổng: các cổng đó ngừng hoạt động và biến mất khỏi `show vlan brief`.
+- Cấu hình VLAN nằm ở file `vlan.dat` trong flash. Muốn xóa sạch switch phải xóa cả file này.
+
+## Thực hành
+Một switch, 4 PC: hai máy VLAN 10, hai máy VLAN 20, đặt IP theo subnet tương ứng. Kiểm tra: cùng VLAN ping được, khác VLAN không ping được. Kết quả "không được" ở đây là đúng.
+
+? Một VLAN tương ứng với gì ở tầng 3?
+= Một subnet, và cũng là một broadcast domain.
+? Hai lệnh đưa cổng vào VLAN 10?
+= switchport mode access, rồi switchport access vlan 10.
+? Lệnh cho điện thoại IP dùng VLAN 110?
+= switchport voice vlan 110
+? Cùng switch, khác VLAN, có ping được nhau không?
+= Không, trừ khi có thiết bị tầng 3 định tuyến giữa hai VLAN.
+
+# 12 | Trunk 802.1Q | 45 | Mục 2.1.b
+Hai tầng nhà, mỗi tầng một switch, tầng nào cũng có VLAN 10 và 20. Nếu mỗi VLAN một sợi dây thì 20 VLAN tốn 20 dây. **Trunk** cho mọi VLAN đi chung một dây, mỗi frame dán nhãn ghi số VLAN.
+
+## Nhãn 802.1Q
+Switch gửi chèn 4 byte vào frame, trong đó 12 bit là số VLAN. Switch nhận đọc nhãn, đưa về đúng VLAN rồi gỡ nhãn trước khi giao cho máy tính.
+
+```net
+node a 0 0 PC | VLAN 10
+node s1 1 0 SW1 | dán nhãn 10
+node s2 2 0 SW2 | gỡ nhãn
+node b 3 0 PC | VLAN 10
+link a s1 access
+link s1 s2 trunk
+link s2 b access
+caption Nhãn VLAN chỉ tồn tại trên đường trunk. Hai máy tính không thấy nó.
+```
+
+## Native VLAN
+Là VLAN mà frame đi qua trunk **không dán nhãn**. Mặc định là VLAN 1. Hai đầu **phải giống nhau**, nếu lệch thì frame rơi nhầm VLAN và CDP báo `native VLAN mismatch`. Nên đổi native sang một VLAN không dùng cho an toàn.
+
+## Cấu hình
+```
+SW1(config)# interface g0/24
+SW1(config-if)# switchport trunk encapsulation dot1q
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk native vlan 99
+SW1(config-if)# switchport trunk allowed vlan 10,20,99
+SW1(config-if)# switchport nonegotiate
+SW1# show interfaces trunk
+```
+Lệnh `encapsulation dot1q` chỉ cần trên một số switch cũ có hỗ trợ cả ISL. Switch không nhận lệnh này thì bỏ qua.
+
+> Bẫy tai hại: muốn **thêm** VLAN 30, phải gõ `switchport trunk allowed vlan add 30`. Thiếu chữ `add` là danh sách cũ bị thay hết, chỉ còn VLAN 30.
+
+## DTP
+DTP là giao thức tự thỏa thuận trunk. `dynamic desirable` chủ động mời, `dynamic auto` chỉ chờ. Hai đầu cùng `auto` thì **không** thành trunk. Cách làm tốt là đặt cứng `mode trunk` và tắt DTP bằng `nonegotiate`.
+
+## Khi một VLAN không qua được trunk
+Xem `show interfaces trunk` và kiểm tra lần lượt:
+1. Cổng có đang ở trạng thái trunking không?
+2. VLAN có trong danh sách allowed ở **cả hai** đầu không?
+3. VLAN đã được **tạo** trên switch đó chưa?
+4. Native VLAN hai đầu có khớp không?
+5. Spanning tree có đang chặn VLAN đó không?
+
+? Trunk khác access port thế nào?
+= Trunk chở nhiều VLAN có dán nhãn, access chỉ phục vụ một VLAN dữ liệu và không dán nhãn.
+? Native VLAN là gì, mặc định là số nào?
+= VLAN đi qua trunk không dán nhãn, mặc định VLAN 1.
+? Thêm VLAN 30 vào trunk mà không mất VLAN cũ?
+= switchport trunk allowed vlan add 30
+? Hai đầu đều dynamic auto thì kết quả?
+= Không thành trunk, cả hai chỉ chờ.
+? Lệnh kiểm tra trunk?
+= show interfaces trunk
+
+# 13 | Định tuyến giữa các VLAN | 50 | Mục 2.1.a, 2.1.d
+VLAN là những căn phòng kín. Muốn qua lại phải có cửa, và cửa đó là một thiết bị **tầng 3**. Có hai cách mở cửa.
+
+## Cách 1: router-on-a-stick
+Một sợi dây trunk nối switch với router. Router chia cổng vật lý thành nhiều **cổng con**, mỗi cổng con là gateway của một VLAN.
+
+```
+R1(config)# interface g0/0
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/0.10
+R1(config-subif)# encapsulation dot1q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+R1(config-subif)# interface g0/0.20
+R1(config-subif)# encapsulation dot1q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+```
+Phía switch, cổng nối router phải là **trunk**. Rẻ và dễ, nhưng mọi lưu lượng dồn qua một dây.
+
+## Cách 2: SVI trên switch tầng 3
+**SVI** là cổng ảo đại diện cho một VLAN ngay trong switch. Switch tự định tuyến bằng phần cứng, rất nhanh. Doanh nghiệp thường dùng cách này.
+
+```
+SW1(config)# ip routing
+SW1(config)# interface vlan 10
+SW1(config-if)# ip address 192.168.10.1 255.255.255.0
+SW1(config-if)# no shutdown
+SW1(config-if)# interface vlan 20
+SW1(config-if)# ip address 192.168.20.1 255.255.255.0
+SW1(config-if)# no shutdown
+```
+
+```net
+node a 0 0 PC1 | 192.168.10.10
+node l3 1 0 Switch tầng 3 | SVI 10 và SVI 20
+node b 2 0 PC2 | 192.168.20.10
+link a l3 VLAN 10
+link l3 b VLAN 20
+caption PC1 gửi tới gateway của mình là SVI 10. Switch định tuyến sang SVI 20 rồi giao cho PC2.
+```
+
+## Khi nào SVI lên up/up?
+Đủ ba điều: VLAN đã được tạo, SVI không bị shutdown, và có ít nhất một cổng đang hoạt động thuộc VLAN đó (access hoặc trunk có cho VLAN đi qua).
+
+## Routed port
+Cổng switch tầng 3 có thể biến thành cổng kiểu router để nối thẳng tới router:
+```
+SW1(config)# interface g0/24
+SW1(config-if)# no switchport
+SW1(config-if)# ip address 10.0.0.1 255.255.255.252
+```
+
+## SVI trên switch tầng 2
+Switch tầng 2 cũng có một SVI, nhưng chỉ để **quản trị từ xa**. Khi đó nó cần `ip default-gateway 192.168.99.1` để trả lời máy ở mạng khác.
+
+## Thực hành
+Lấy lab bài 11, thêm router theo cách 1 cho hai VLAN ping được nhau. Sau đó dựng lại bằng switch 3650 hoặc 3560 theo cách 2. Đừng quên đặt gateway cho PC.
+
+? Router-on-a-stick cần cổng switch ở chế độ nào?
+= Trunk.
+? Lệnh bật định tuyến trên switch tầng 3?
+= ip routing
+? SVI bị down dù đã no shutdown, nghĩ tới gì?
+= VLAN chưa tạo, hoặc không có cổng nào đang hoạt động trong VLAN đó.
+? Biến cổng switch tầng 3 thành cổng router?
+= no switchport
+? Vì sao switch tầng 2 cần ip default-gateway?
+= Để quản trị viên ở mạng khác truy cập được switch.
+
+# 14 | EtherChannel: gộp nhiều dây thành một | 40 | Mục 2.1.c
+Đường một làn bị tắc, bạn mở thêm làn. Nhưng nếu cắm thêm dây giữa hai switch, spanning tree sẽ chặn bớt để tránh vòng lặp (bài 15). **EtherChannel** gộp các dây thành một đường logic: vừa thêm băng thông, vừa có dự phòng.
+
+## Lợi ích
+- Tới 8 dây hoạt động cùng lúc trong một nhóm.
+- Đứt một dây, các dây còn lại vẫn chạy.
+- Spanning tree coi cả nhóm là **một** cổng nên không chặn.
+
+Lưu ý: chia tải theo **luồng**, dựa trên địa chỉ MAC, IP hoặc cổng. Một lượt chép file vẫn chỉ đi trên một dây, nên không nhanh gấp đôi.
+
+## LACP
+Chuẩn mở để hai đầu tự thỏa thuận:
+
+| Đầu 1 | Đầu 2 | Thành nhóm? |
+|---|---|---|
+| active | active | Có |
+| active | passive | Có |
+| passive | passive | Không, cả hai cùng chờ |
+| on | on | Có, nhưng không kiểm tra gì |
+| on | active | Không |
+
+Nên dùng `active` ở cả hai đầu. PAgP là bản riêng của Cisco (desirable/auto), đề v2.0 tập trung vào LACP.
+
+## Cấu hình tầng 2
+```
+SW1(config)# interface range g0/1 - 2
+SW1(config-if-range)# channel-group 1 mode active
+SW1(config-if-range)# exit
+SW1(config)# interface port-channel 1
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20
+SW1# show etherchannel summary
+```
+Sau khi gộp, hãy cấu hình trên **port-channel**, không cấu hình từng cổng lẻ.
+
+## Cấu hình tầng 3
+```
+SW1(config)# interface range g0/1 - 2
+SW1(config-if-range)# no switchport
+SW1(config-if-range)# channel-group 1 mode active
+SW1(config)# interface port-channel 1
+SW1(config-if)# no switchport
+SW1(config-if)# ip address 10.0.0.1 255.255.255.252
+```
+
+## Đọc kết quả
+```
+Group  Port-channel  Protocol    Ports
+1      Po1(SU)       LACP        Gi0/1(P)  Gi0/2(P)
+```
+- **S** tầng 2, **R** tầng 3, **U** đang dùng. `SU` hoặc `RU` là tốt.
+- **P** đã vào nhóm. **I** chạy riêng lẻ, **s** bị treo: có vấn đề.
+
+## Khi không gộp được
+Các cổng trong nhóm phải giống nhau về **speed, duplex, chế độ access/trunk, VLAN allowed, native VLAN**. Sai một thứ là cổng bị treo. Kiểm tra tiếp chế độ LACP hai đầu.
+
+? Hai đầu đều passive thì sao?
+= Không thành nhóm vì không bên nào chủ động.
+? Ký hiệu SU và P trong show etherchannel summary nghĩa là gì?
+= Nhóm tầng 2 đang dùng, và cổng đã vào nhóm thành công.
+? Gộp 2 dây 1 Gbps thì chép một file có đạt 2 Gbps không?
+= Không, một luồng chỉ đi trên một dây.
+? Những thuộc tính nào phải giống nhau giữa các cổng?
+= Speed, duplex, chế độ access hoặc trunk, VLAN allowed, native VLAN.
+
+# 15 | Spanning tree: chống vòng lặp | 60 | Mục 2.5.a, 2.5.b
+Nối ba switch thành tam giác để dự phòng là ý hay, nhưng một broadcast sẽ chạy vòng mãi, nhân lên tới khi mạng tê liệt. Frame Ethernet không có bộ đếm để tự chết như gói IP. **Spanning tree (STP)** tạm khóa một đường để hết vòng, khi đường chính đứt thì mở ra.
+
+## Bầu chọn trong 3 bước
+Cisco dùng **Rapid PVST+**: bản nhanh, mỗi VLAN một cây riêng.
+
+1. **Bầu root bridge**: switch có **Bridge ID nhỏ nhất**. Bridge ID gồm priority (mặc định 32768 cộng số VLAN) rồi tới MAC. Bằng priority thì MAC nhỏ hơn thắng.
+2. **Mỗi switch còn lại chọn một root port**: cổng có đường tới root rẻ nhất.
+3. **Mỗi đoạn dây chọn một designated port**: cổng của phía có đường về root rẻ hơn. Cổng còn lại bị chặn.
+
+```net
+node r 1 0 SW1 (root) | mọi cổng designated
+node a 0 1 SW2 | root port hướng lên
+node b 2 1 SW3 | root port hướng lên
+link r a forward
+link r b forward
+link a b một đầu bị chặn !
+caption Đường SW2 - SW3 bị chặn ở một đầu. Đường khác đứt thì nó mở ra.
+```
+
+## Chi phí đường đi
+| Tốc độ | Cost |
+|---|---|
+| 100 Mbps | 19 |
+| 1 Gbps | 4 |
+| 10 Gbps | 2 |
+
+Cộng dồn chi phí các chặng tới root. Bằng nhau thì xét lần lượt: Bridge ID của láng giềng nhỏ hơn, rồi số hiệu cổng của láng giềng nhỏ hơn.
+
+## Vai trò và trạng thái
+| Vai trò | Ý nghĩa |
+|---|---|
+| Root | Đường tốt nhất về root |
+| Designated | Cổng phục vụ đoạn dây |
+| Alternate | Dự phòng cho root port, đang chặn |
+| Backup | Dự phòng cho designated port, hiếm gặp |
+
+Rapid STP có 3 trạng thái: **discarding** (chặn), **learning** (học MAC, chưa chuyển), **forwarding** (chuyển). Bản STP cũ mất 30 đến 50 giây để phục hồi, bản Rapid thường trong vài giây.
+
+## Chủ động chọn root
+Nếu để mặc định, switch cũ nhất có thể thành root vì MAC nhỏ. Hãy chỉ định switch khỏe nhất:
+```
+SW1(config)# spanning-tree mode rapid-pvst
+SW1(config)# spanning-tree vlan 10 root primary
+SW2(config)# spanning-tree vlan 10 root secondary
+SW1# show spanning-tree vlan 10
+```
+Hoặc đặt trực tiếp: `spanning-tree vlan 10 priority 4096`. Priority phải là bội số của 4096.
+
+## Thực hành
+Nối 3 switch thành tam giác. Dùng `show spanning-tree` tìm root và cổng bị chặn. Đổi root sang switch khác. Rút một dây và xem cổng alternate chuyển sang forwarding.
+
+? Switch nào thành root bridge?
+= Switch có Bridge ID nhỏ nhất: priority nhỏ nhất, bằng nhau thì MAC nhỏ nhất.
+? Priority mặc định của VLAN 10 hiển thị là bao nhiêu?
+= 32778, tức 32768 cộng 10.
+? Ba trạng thái cổng của Rapid STP?
+= Discarding, learning, forwarding.
+? Cost của link 1 Gbps và 100 Mbps?
+= 4 và 19.
+? Root bridge có root port không?
+= Không, bình thường các cổng của nó đều là designated.
+
+# 16 | PortFast và các lớp bảo vệ STP | 35 | Mục 2.5.c, 2.5.d
+Spanning tree rất cẩn thận: cổng vừa cắm phải chờ kiểm tra. Nhưng cổng nối tới một chiếc PC thì làm sao tạo vòng lặp? Bài này nói về lối đi tắt và các chốt gác kèm theo.
+
+## PortFast
+Cho cổng vào forwarding **ngay lập tức**. Chỉ dùng cho cổng nối thiết bị cuối: PC, máy in, máy chủ. Thiếu PortFast, PC có thể mất khoảng 30 giây mới có mạng và xin DHCP thất bại.
+
+```
+SW1(config-if)# spanning-tree portfast
+```
+Cổng trunk nối máy chủ ảo hóa dùng `spanning-tree portfast trunk`.
+
+## Bộ ba chốt gác
+| Tính năng | Đặt ở đâu | Làm gì |
+|---|---|---|
+| BPDU guard | Cổng người dùng (PortFast) | Nhận BPDU là khóa cổng (err-disabled) |
+| Root guard | Cổng hướng xuống switch không được làm root | Có BPDU "tốt hơn" thì chặn cổng |
+| Loop guard | Root port và alternate port | BPDU tự nhiên biến mất thì chặn, không cho mở nhầm |
+
+**BPDU** là thông điệp mà các switch dùng để bầu chọn. PC không bao giờ gửi BPDU, nên thấy BPDU ở cổng người dùng nghĩa là ai đó cắm thêm switch.
+
+- **BPDU guard** trả lời: "Ở đây không được có switch."
+- **Root guard** trả lời: "Ở đây được có switch, nhưng không được đòi làm root."
+- **Loop guard** trả lời: "Im lặng bất thường thì đừng vội mừng." Nó xử lý lỗi cáp quang chỉ thông một chiều.
+
+```
+SW1(config-if)# spanning-tree bpduguard enable
+SW1(config-if)# spanning-tree guard root
+SW1(config-if)# spanning-tree guard loop
+```
+Bật cho mọi cổng PortFast cùng lúc: `spanning-tree portfast bpduguard default`. Root guard và loop guard không dùng cùng lúc trên một cổng.
+
+## Mở lại cổng err-disabled
+1. `show interfaces status err-disabled` để biết lý do.
+2. **Gỡ nguyên nhân** (rút switch lạ).
+3. Vào cổng, gõ `shutdown` rồi `no shutdown`.
+
+Tự phục hồi: `errdisable recovery cause bpduguard`, mặc định chờ 300 giây.
+Còn cổng bị root guard chặn (trạng thái root-inconsistent) sẽ **tự** mở khi BPDU tốt hơn không còn.
+
+? PortFast dùng cho cổng nào?
+= Cổng nối thiết bị cuối, không dùng cho cổng nối switch.
+? Cổng có BPDU guard nhận BPDU thì sao?
+= Bị khóa, chuyển sang err-disabled.
+? Tính năng nào ngăn switch lạ chiếm quyền root nhưng vẫn cho nó kết nối?
+= Root guard.
+? Các bước mở cổng err-disabled?
+= Tìm và gỡ nguyên nhân, rồi shutdown và no shutdown.
+? Loop guard bảo vệ khỏi điều gì?
+= BPDU ngừng tới do lỗi, như link một chiều, làm cổng chặn mở nhầm và gây vòng lặp.
+
+# 17 | CDP, LLDP, PoE và thiết bị đầu cuối | 40 | Mục 2.2, 2.3
+Bạn tới công ty mới, nhận sơ đồ mạng vẽ từ ba năm trước. Tin được không? CDP và LLDP cho phép hỏi thẳng thiết bị: "Hàng xóm của anh là ai?"
+
+## CDP và LLDP
+| | CDP | LLDP |
+|---|---|---|
+| Nguồn gốc | Riêng của Cisco | Chuẩn mở IEEE 802.1AB |
+| Mặc định trên IOS | Thường bật | Thường tắt |
+| Chu kỳ gửi / giữ | 60 / 180 giây | 30 / 120 giây |
+| Lệnh bật | `cdp run` | `lldp run` |
+
+```
+SW1# show cdp neighbors
+Device ID    Local Intrfce   Holdtme   Capability   Platform    Port ID
+SW2          Gig 0/1         152       S I          WS-C3650    Gig 0/24
+```
+Cách đọc: cổng **Gi0/1 của tôi** nối vào cổng **Gi0/24 của SW2**. "Local" là phía mình, "Port ID" là phía hàng xóm.
+
+Thêm `detail` để xem **IP quản trị** và phiên bản phần mềm.
+
+## Đối chiếu tài liệu
+1. Chạy `show cdp neighbors detail` và `show lldp neighbors detail` trên từng thiết bị.
+2. So từng cổng với sơ đồ: tên, cổng hai đầu, IP.
+3. Chênh lệch thì kiểm tra thực tế rồi sửa tài liệu.
+
+Cả hai giao thức chỉ thấy hàng xóm **trực tiếp**. Vì để lộ thông tin, hãy tắt ở cổng ra Internet: `no cdp enable`, `no lldp transmit`, `no lldp receive`.
+
+## PoE: cấp điện qua dây mạng
+Điện thoại IP, camera, access point nhận điện luôn từ switch.
+
+| Chuẩn | Công suất tối đa mỗi cổng |
+|---|---|
+| 802.3af (PoE) | 15,4 W |
+| 802.3at (PoE+) | 30 W |
+| 802.3bt (UPOE trở lên) | 60 đến khoảng 90 W |
+
+Kiểm tra bằng `show power inline`. Thiết bị không lên điện: xem switch còn đủ tổng công suất không, cổng có bị `power inline never` không.
+
+## Chọn kiểu cổng cho từng thiết bị
+| Thiết bị | Cấu hình cổng |
+|---|---|
+| PC, máy in | Access, PortFast, BPDU guard |
+| Thiết bị IoT, camera | Access vào VLAN riêng, PoE nếu cần |
+| Điện thoại IP | Access + voice VLAN, PoE |
+| AP tự quản lý, nhiều SSID | Trunk, mỗi SSID một VLAN, PoE |
+| AP dùng controller (chế độ local) | Thường access, vì lưu lượng đi trong đường hầm CAPWAP |
+| Máy chủ ảo hóa | Trunk, portfast trunk, có thể thêm EtherChannel |
+| Firewall, bộ cân bằng tải | Access hoặc trunk, thường gộp LACP |
+
+? Giao thức nào thấy được láng giềng không phải của Cisco?
+= LLDP.
+? Trong show cdp neighbors, cột Port ID là cổng của ai?
+= Của thiết bị láng giềng.
+? AP tự quản lý phát 3 SSID thuộc 3 VLAN thì cổng switch để chế độ nào?
+= Trunk.
+? Công suất của PoE và PoE+?
+= 15,4 W và 30 W.
+
+# 18 | Quy trình tìm lỗi mạng | 50 | Mục 2.4
+Bác sĩ giỏi không kê thuốc ngay khi bệnh nhân nói "tôi đau". Họ hỏi, khám, loại trừ. Tìm lỗi mạng cũng cần quy trình, đoán mò chỉ tốn thời gian.
+
+## Bốn câu hỏi trước khi gõ lệnh
+1. Ai bị? Một máy, một phòng, hay tất cả?
+2. Từ khi nào? Vừa thay đổi gì?
+3. Hỏng hẳn hay chập chờn?
+4. Cái gì vẫn chạy được?
+
+Một máy bị thì nghi máy, cáp, cổng. Cả VLAN bị thì nghi trunk, gateway, DHCP. Mọi người bị thì nghi thiết bị trung tâm hoặc đường Internet.
+
+## Ping và cách đọc
+| Ký hiệu | Ý nghĩa |
+|---|---|
+| `!` | Nhận được trả lời |
+| `.` | Hết giờ chờ, không ai trả lời |
+| `U` | Có router báo không tới được đích |
+
+Gói ping đầu bị `.` rồi `!!!!` là bình thường: đang chờ ARP.
+
+**Extended ping** cho chọn địa chỉ nguồn. Rất quan trọng, vì router ping mặc định bằng cổng ra, có thể che mất lỗi đường về:
+```
+R1# ping 10.2.2.10 source g0/0
+R1# ping 10.2.2.10 size 1500 df-bit
+```
+Dòng thứ hai kiểm tra gói lớn có đi lọt không (lỗi MTU).
+
+> Ping thất bại không chắc là đường đi hỏng. Có thể **đường về** thiếu route, hoặc firewall chặn ICMP. Windows mặc định thường chặn ping tới.
+
+## Traceroute
+Cho biết gói tới được router nào. Dừng ở chặng nào thì xem router đó và router kế tiếp. Trên Windows là `tracert`. Dấu `* * *` ở giữa mà các chặng sau vẫn hiện là router đó không trả lời, không phải lỗi.
+
+## Bộ lệnh theo tầng
+```
+! Tầng 1
+show interfaces status
+show interfaces g0/1
+! Tầng 2
+show vlan brief
+show interfaces trunk
+show mac address-table
+show spanning-tree
+! Tầng 3
+show ip interface brief
+show ip arp
+show ip route
+! Nhật ký
+show logging
+```
+
+## Đọc bắt gói (Wireshark)
+| Thấy gì | Suy ra |
+|---|---|
+| ARP request lặp lại, không có reply | Đích không có mặt hoặc sai VLAN |
+| SYN lặp lại, không có SYN-ACK | Bị chặn hoặc không có đường về |
+| SYN rồi RST | Tới nơi, nhưng cổng không mở |
+| DHCP Discover không có Offer | Không tới được DHCP server |
+| Nhiều TCP retransmission | Mất gói trên đường |
+
+## Thực hành
+Nhờ người khác, hoặc chính bạn hôm sau, làm hỏng một thứ trong lab: đổi VLAN, tắt cổng, sai mask. Tìm ra chỉ bằng lệnh show, ghi lại triệu chứng và nguyên nhân.
+
+? Ping trên IOS hiện dấu chấm và dấu chấm than nghĩa là gì?
+= Chấm là hết giờ chờ, chấm than là nhận được trả lời.
+? Vì sao cần extended ping?
+= Để chọn địa chỉ nguồn, kiểm tra đúng đường về của mạng người dùng.
+? Bắt gói thấy SYN rồi RST thì nghĩa là gì?
+= Tới được máy đích nhưng không có dịch vụ nào mở ở cổng đó.
+? Một VLAN mất mạng, các VLAN khác vẫn chạy. Nghi gì?
+= Trunk không cho VLAN đó qua, SVI hoặc gateway của VLAN đó, hoặc DHCP.

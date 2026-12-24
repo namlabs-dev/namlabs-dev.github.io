@@ -1,0 +1,513 @@
+# 24 | DHCP: tự động cấp địa chỉ | 50 | Mục 1.7
+Vào khách sạn, lễ tân đưa bạn chìa khóa phòng, có thời hạn, trả phòng thì người khác dùng. DHCP là lễ tân của mạng: cho máy mượn IP, mask, gateway và DNS.
+
+## Bốn bước DORA
+1. **Discover**: máy hô lên "Có ai cấp địa chỉ không?" (broadcast)
+2. **Offer**: server đáp "Dùng 192.168.10.50 nhé?"
+3. **Request**: máy đáp "Vâng, tôi lấy địa chỉ đó."
+4. **Acknowledge**: server chốt "Xong, dùng trong 24 giờ."
+
+Server nghe ở UDP **67**, máy khách ở UDP **68**.
+
+## Router làm DHCP server
+```
+R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.20
+R1(config)# ip dhcp pool VLAN10
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1
+R1(dhcp-config)# dns-server 1.1.1.1
+R1(dhcp-config)# lease 1
+```
+`excluded-address` gõ ở chế độ cấu hình chung, để dành địa chỉ cho router, máy chủ, máy in.
+
+## DHCP relay
+Discover là broadcast mà router lại chặn broadcast. Vậy DHCP server ở mạng khác thì sao? Router làm **người chuyển lời**:
+
+```net
+node pc 0 0 PC | VLAN 10
+node r 1 0 R1 | relay
+node s 2 0 DHCP server | 10.0.0.5
+link pc r broadcast
+link r s unicast
+caption R1 đổi broadcast thành unicast gửi tới server, kèm địa chỉ cổng nhận để server biết chọn dải nào.
+```
+```
+R1(config)# interface g0/0.10
+R1(config-subif)# ip helper-address 10.0.0.5
+```
+Đặt lệnh ở cổng **phía máy khách**, trỏ tới server. Đặt nhầm phía server là lỗi rất hay gặp.
+
+## Router làm DHCP client
+Cổng nối nhà mạng: `ip address dhcp`.
+
+## Máy nhận 169.254.x.x
+Nghĩa là không có server nào trả lời. Kiểm tra theo thứ tự:
+1. Cổng switch đúng VLAN chưa, đã có PortFast chưa?
+2. SVI hoặc cổng con làm gateway có up không?
+3. Có `ip helper-address` đúng cổng, đúng địa chỉ không?
+4. Server có pool **khớp subnet** không? Còn địa chỉ trống không?
+5. Server có đường về mạng của máy khách không?
+6. DHCP snooping có chặn không (bài 29)?
+
+```
+R1# show ip dhcp binding
+R1# show ip dhcp pool
+R1# show ip dhcp conflict
+R1# show ip interface g0/0 | include Helper
+```
+Máy nhận được IP nhưng không ra ngoài: xem `default-router`. Vào được IP nhưng không mở được web: xem `dns-server`.
+
+Xin lại địa chỉ: Windows `ipconfig /release` rồi `ipconfig /renew`, Linux dùng `dhclient` hoặc bật tắt kết nối.
+
+## Thực hành
+Hai VLAN, một router cấp DHCP cho cả hai. Sau đó chuyển DHCP sang một router khác và dùng relay.
+
+? Bốn bước DHCP?
+= Discover, Offer, Request, Acknowledge.
+? ip helper-address đặt ở đâu?
+= Ở cổng tầng 3 phía máy khách, trỏ tới IP của DHCP server.
+? Server và client dùng cổng nào?
+= Server UDP 67, client UDP 68.
+? Máy có IP và ping được máy cùng mạng nhưng không ra ngoài. Xem gì trong pool?
+= default-router.
+? Lệnh xem địa chỉ đã cấp?
+= show ip dhcp binding
+
+# 25 | DNS: danh bạ của Internet | 40 | Mục 4.4
+Bạn nhớ tên bạn bè, điện thoại nhớ số. DNS là danh bạ: bạn gõ tên miền, nó trả về địa chỉ IP.
+
+## Hành trình một lần tra
+1. Máy xem bộ nhớ tạm và file `hosts`.
+2. Chưa có thì hỏi **DNS resolver** (của công ty, nhà mạng, hoặc 1.1.1.1).
+3. Resolver hỏi lần lượt: root, máy chủ của đuôi `.com`, rồi máy chủ quản lý tên miền đó.
+4. Trả kết quả về và lưu tạm trong thời gian **TTL**.
+
+## Các loại bản ghi phải biết
+| Bản ghi | Trả lời câu hỏi | Ví dụ |
+|---|---|---|
+| A | Tên này có IPv4 nào? | `www` là 203.0.113.10 |
+| AAAA | Tên này có IPv6 nào? | `www` là 2001:db8::10 |
+| CNAME | Tên này là biệt danh của tên nào? | `shop` là `www.example.com` |
+| MX | Email của miền này gửi tới máy nào? | 10 mail.example.com |
+| NS | Máy chủ nào quản lý miền này? | ns1.example.com |
+| PTR | IP này có tên gì? (tra ngược) | 203.0.113.10 là www |
+
+MX trỏ tới một **tên**, tên đó phải có bản ghi A hoặc AAAA. Số ưu tiên của MX **nhỏ hơn thì được dùng trước**.
+
+## Công cụ
+```
+nslookup www.example.com
+nslookup -type=mx example.com
+dig example.com MX
+dig @1.1.1.1 www.example.com
+dig -x 203.0.113.10
+```
+Dấu `@` là hỏi thẳng một DNS server cụ thể. Rất hữu ích để so sánh kết quả của hai server.
+
+## Bắt bệnh theo triệu chứng
+| Triệu chứng | Nghi ngờ |
+|---|---|
+| Ping IP được, tên miền không | DNS server sai hoặc không tới được |
+| Web chạy, email không nhận được | Bản ghi MX sai hoặc thiếu |
+| Email gửi đi bị coi là spam | Thiếu PTR (cùng SPF, DKIM) |
+| Người dùng IPv6 không vào được, IPv4 vẫn vào | AAAA sai |
+| Vừa đổi IP, người vào được người không | Bản ghi cũ còn trong TTL |
+| Cả miền không tra được | NS sai hoặc tên miền hết hạn |
+
+Phân biệt hai lỗi: **NXDOMAIN** là tên không tồn tại. **SERVFAIL** hoặc timeout là máy chủ DNS có vấn đề.
+
+## Thực hành
+Chọn một tên miền lớn, dùng `dig` tìm đủ A, AAAA, MX, NS. Lấy một IP vừa tìm được và tra ngược bằng `dig -x`.
+
+? Bản ghi nào cho biết nơi nhận email của miền?
+= MX.
+? CNAME khác A thế nào?
+= CNAME trỏ tên tới một tên khác, A trỏ tên tới IPv4.
+? MX ưu tiên 10 và 20, cái nào dùng trước?
+= 10, số nhỏ được ưu tiên.
+? Tra IP ra tên dùng bản ghi nào?
+= PTR.
+? NXDOMAIN nghĩa là gì?
+= Tên được hỏi không tồn tại.
+
+# 26 | NAT và PAT | 50 | Mục 4.3
+Công ty có 200 máy nhưng chỉ một số điện thoại ra ngoài. Tổng đài thay số máy lẻ bằng số chung, và nhớ cuộc gọi nào của ai để nối về. **NAT** làm đúng việc đó với địa chỉ IP.
+
+## Bốn thuật ngữ
+| Tên | Dễ hiểu là | Ví dụ |
+|---|---|---|
+| Inside local | IP thật trong nhà | 192.168.1.10 |
+| Inside global | IP mà bên ngoài thấy | 203.0.113.5 |
+| Outside global | IP thật của máy bên ngoài | 198.51.100.20 |
+| Outside local | IP máy ngoài, nhìn từ bên trong | thường giống outside global |
+
+Mẹo nhớ: **inside/outside** là máy của ai. **local/global** là đang nhìn từ trong hay từ ngoài.
+
+## Ba kiểu
+**1. Static NAT**: một đổi một, cố định. Dùng cho máy chủ cần bên ngoài truy cập.
+```
+R1(config)# ip nat inside source static 192.168.1.100 203.0.113.10
+```
+**2. Dynamic NAT**: lấy từ một nhóm địa chỉ, hết địa chỉ thì máy sau phải chờ.
+```
+R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255
+R1(config)# ip nat pool RA 203.0.113.20 203.0.113.30 netmask 255.255.255.0
+R1(config)# ip nat inside source list 1 pool RA
+```
+**3. PAT (NAT overload)**: cả công ty dùng chung một IP, phân biệt bằng **số cổng**. Router nhà bạn đang dùng kiểu này.
+```
+R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+```
+
+## Đừng quên đánh dấu cổng
+```
+R1(config)# interface g0/0
+R1(config-if)# ip nat inside
+R1(config)# interface g0/1
+R1(config-if)# ip nat outside
+```
+
+```net
+node a 0 0 PC1 | 192.168.1.10:5001
+node b 0 1 PC2 | 192.168.1.11:5001
+node r 1 0 R1 PAT | 203.0.113.5
+node w 2 0 Web | thấy một IP
+link a r cổng 5001
+link b r cổng 5001
+link r w 5001 và 1024
+caption Hai máy tình cờ dùng cùng cổng nguồn. PAT đổi cổng của một máy để phân biệt.
+```
+
+## Mở cổng cho máy chủ bên trong
+```
+R1(config)# ip nat inside source static tcp 192.168.1.100 80 203.0.113.5 80
+```
+
+## Kiểm tra và lỗi hay gặp
+```
+R1# show ip nat translations
+R1# show ip nat statistics
+R1# clear ip nat translation *
+```
+1. Đặt ngược hoặc quên `inside` / `outside`.
+2. ACL không khớp mạng nội bộ (sai wildcard).
+3. Quên chữ `overload` khi pool chỉ có một địa chỉ: chỉ một máy ra được Internet.
+4. Router thiếu default route.
+
+ACL ở đây **không chặn** gì cả, nó chỉ chọn địa chỉ nào được dịch.
+
+## Thực hành
+Một LAN, một router biên, một máy chủ "Internet". Làm PAT cho LAN, rồi thêm static NAT cho một máy chủ web bên trong.
+
+? PAT phân biệt các máy dùng chung một IP bằng gì?
+= Số cổng.
+? Inside local là gì?
+= Địa chỉ của máy bên trong, nhìn từ bên trong, thường là IP private.
+? Pool NAT chỉ có một địa chỉ mà thiếu overload thì thấy gì?
+= Chỉ một máy ra ngoài được tại một thời điểm với một IP.
+? Máy chủ web nội bộ cần bên ngoài truy cập ổn định thì dùng kiểu nào?
+= Static NAT hoặc mở cổng tĩnh.
+? Hai lệnh bắt buộc trên cổng khi làm NAT?
+= ip nat inside và ip nat outside.
+
+# 27 | ACL: danh sách kiểm soát truy cập | 60 | Mục 4.6
+ACL là danh sách khách mời của người gác cổng. Người gác đọc **từ trên xuống**, gặp dòng khớp đầu tiên thì làm theo và **dừng**. Không có tên thì không cho vào.
+
+## Ba luật sống còn
+1. Đọc từ trên xuống, khớp dòng đầu là dừng. Dòng cụ thể đặt trước dòng chung.
+2. Cuối danh sách luôn có `deny any` **ẩn**.
+3. Mỗi cổng, mỗi chiều, mỗi giao thức chỉ một ACL.
+
+## Standard và extended
+| | Standard | Extended |
+|---|---|---|
+| Xét theo | Chỉ IP nguồn | Nguồn, đích, giao thức, cổng |
+| Số hiệu | 1–99, 1300–1999 | 100–199, 2000–2699 |
+| Nên đặt | Gần **đích** | Gần **nguồn** |
+
+Vì sao? Standard chỉ biết nguồn, đặt sớm quá sẽ chặn nhầm cả đường tới nơi khác. Extended chính xác nên chặn sớm cho đỡ tốn băng thông.
+
+## Standard dạng số
+```
+R1(config)# access-list 10 deny host 192.168.1.50
+R1(config)# access-list 10 permit 192.168.1.0 0.0.0.255
+R1(config)# interface g0/1
+R1(config-if)# ip access-group 10 out
+```
+
+## Extended dạng tên
+Yêu cầu: LAN chỉ được vào web của máy chủ `10.2.2.10`, cấm mọi thứ khác tới máy đó, còn lại cho qua.
+```
+R1(config)# ip access-list extended CHI-WEB
+R1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 10.2.2.10 eq 80
+R1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 10.2.2.10 eq 443
+R1(config-ext-nacl)# deny ip 192.168.1.0 0.0.0.255 host 10.2.2.10
+R1(config-ext-nacl)# permit ip any any
+R1(config-ext-nacl)# exit
+R1(config)# interface g0/0
+R1(config-if)# ip access-group CHI-WEB in
+```
+Thứ tự đọc một dòng: hành động, giao thức, **nguồn**, **đích**, cổng đích.
+
+- **in**: xét khi gói đi **vào** router qua cổng đó.
+- **out**: xét khi gói đi **ra** khỏi router.
+- `host 10.2.2.10` bằng `10.2.2.10 0.0.0.0`. `any` bằng `0.0.0.0 255.255.255.255`.
+
+## Sửa ACL
+Dạng tên có số thứ tự, chèn hoặc xóa từng dòng được:
+```
+R1(config)# ip access-list extended CHI-WEB
+R1(config-ext-nacl)# 15 permit icmp any host 10.2.2.10
+R1(config-ext-nacl)# no 20
+```
+> Với ACL dạng số, lệnh `no access-list 10 ...` ở chế độ chung xóa **cả danh sách**, không phải một dòng.
+
+## Chặn truy cập quản trị
+Trên đường vty dùng `access-class`, không phải `access-group`:
+```
+R1(config)# line vty 0 15
+R1(config-line)# access-class 10 in
+```
+
+## Kiểm tra
+`show access-lists` hiện số gói khớp từng dòng. Dòng nào không tăng là không ai khớp. `show ip interface g0/0` cho biết ACL đang gắn chiều nào.
+
+Hay quên: ACL chặn luôn DHCP, DNS hoặc OSPF vì `deny any` ẩn. ACL chiều `out` cũng không lọc gói do **chính router** tạo ra.
+
+## Thực hành
+Làm đúng yêu cầu CHI-WEB ở trên. Kiểm tra: vào web được, ping máy chủ không được, đi nơi khác vẫn được.
+
+? Cuối mỗi ACL luôn có gì?
+= Một dòng deny any ẩn.
+? Standard ACL đặt gần đâu, extended đặt gần đâu?
+= Standard gần đích, extended gần nguồn.
+? Viết dòng cho 192.168.1.0/24 vào HTTPS của 10.2.2.10.
+= permit tcp 192.168.1.0 0.0.0.255 host 10.2.2.10 eq 443
+? Giới hạn ai được SSH vào router bằng lệnh nào trên vty?
+= access-class
+? ACL có deny host A đặt sau permit cả mạng chứa A thì A có bị chặn không?
+= Không, vì khớp dòng permit trước.
+
+# 28 | Quản trị an toàn: SSH, AAA, chép file | 55 | Mục 4.1, 4.2
+Khóa mọi phòng nhưng để quên chìa khóa tổng ngoài cửa thì vô nghĩa. Router và switch chính là chìa khóa tổng của mạng.
+
+## Tài khoản cục bộ và SSH
+Telnet gửi mật khẩu không mã hóa, ai bắt gói cũng đọc được. Luôn dùng **SSH**.
+```
+R1(config)# hostname R1
+R1(config)# ip domain-name congty.local
+R1(config)# username admin privilege 15 secret MatKhauManh9
+R1(config)# crypto key generate rsa modulus 2048
+R1(config)# ip ssh version 2
+R1(config)# line vty 0 15
+R1(config-line)# transport input ssh
+R1(config-line)# login local
+R1(config-line)# exec-timeout 5 0
+```
+Cần hostname và tên miền trước khi tạo khóa RSA. Trên IOS mới, lệnh là `ip domain name`.
+
+- `secret` lưu dạng băm, an toàn. `password` thì không.
+- `service password-encryption` chỉ che mắt, giải ngược rất dễ. Đừng coi đó là bảo mật.
+
+## AAA là gì?
+Có 200 thiết bị, một nhân viên nghỉ việc. Chẳng lẽ xóa tài khoản 200 lần? AAA đưa việc đó về **một máy chủ**.
+- **Authentication**: bạn là ai?
+- **Authorization**: bạn được làm gì?
+- **Accounting**: bạn đã làm gì?
+
+| | TACACS+ | RADIUS |
+|---|---|---|
+| Vận chuyển | TCP 49 | UDP 1812, 1813 |
+| Mã hóa | Toàn bộ nội dung | Chỉ mật khẩu |
+| Tách ba chữ A | Có, phân quyền từng lệnh | Gộp xác thực và phân quyền |
+| Hợp với | Quản trị thiết bị | Người dùng vào mạng, Wi-Fi, VPN |
+
+## Cấu hình AAA client
+```
+R1(config)# aaa new-model
+R1(config)# tacacs server TAC1
+R1(config-server-tacacs)# address ipv4 10.0.0.10
+R1(config-server-tacacs)# key KhoaChung
+R1(config-server-tacacs)# exit
+R1(config)# radius server RAD1
+R1(config-radius-server)# address ipv4 10.0.0.11 auth-port 1812 acct-port 1813
+R1(config-radius-server)# key KhoaChung
+R1(config-radius-server)# exit
+R1(config)# aaa authentication login default group tacacs+ local
+R1(config)# aaa authorization exec default group tacacs+ local
+```
+Chữ `local` ở cuối là **đường lui**: máy chủ không trả lời thì dùng tài khoản cục bộ. Nhưng máy chủ trả lời "sai mật khẩu" thì dừng luôn, không thử local.
+
+> Tạo tài khoản cục bộ **trước** khi gõ `aaa new-model`, nếu không bạn có thể tự khóa mình ở ngoài.
+
+## Chép file an toàn
+TFTP và FTP không mã hóa. **SCP** và **SFTP** chạy trên SSH.
+```
+R1# copy running-config scp:
+R1# copy sftp: flash:
+R1(config)# ip scp server enable
+```
+Dòng cuối cho phép máy khác đẩy file vào router, cần SSH và phân quyền exec đã sẵn sàng.
+
+Nâng cấp phần mềm theo thứ tự: `show version`, xem chỗ trống bằng `show flash:`, chép file, **kiểm tra mã băm** `verify /md5 flash:tenfile.bin`, đặt `boot system`, lưu, `reload`.
+
+? Vì sao không dùng Telnet?
+= Nó gửi mọi thứ, kể cả mật khẩu, không mã hóa.
+? Ba chữ A trong AAA?
+= Authentication, Authorization, Accounting.
+? TACACS+ và RADIUS dùng cổng nào?
+= TACACS+ TCP 49, RADIUS UDP 1812 và 1813.
+? group tacacs+ local: khi nào dùng tài khoản local?
+= Khi máy chủ TACACS+ không trả lời, không phải khi sai mật khẩu.
+? Hai cách chép file có mã hóa?
+= SCP và SFTP, đều chạy trên SSH.
+
+# 29 | Bảo mật tầng 2 | 55 | Mục 4.7
+Firewall gác cổng ngoài rất chặt, nhưng kẻ gian có thể ngồi ngay phòng họp và cắm dây vào ổ mạng. Bài này khóa các ổ đó lại.
+
+## Port security: giới hạn số thiết bị
+```
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport port-security
+SW1(config-if)# switchport port-security maximum 2
+SW1(config-if)# switchport port-security mac-address sticky
+SW1(config-if)# switchport port-security violation restrict
+```
+**Sticky**: tự học MAC và ghi vào cấu hình. Mặc định tối đa 1 MAC, vi phạm thì shutdown.
+
+| Chế độ vi phạm | Chặn frame lạ | Ghi log, đếm | Khóa cổng |
+|---|---|---|---|
+| protect | Có | Không | Không |
+| restrict | Có | Có | Không |
+| shutdown | Có | Có | Có, err-disabled |
+
+Dòng `switchport port-security` trơn là dòng **bật**. Thiếu nó thì các dòng khác không có tác dụng.
+
+## DHCP snooping: chống DHCP giả
+Kẻ xấu dựng DHCP server giả, cấp gateway là máy của hắn để đọc hết dữ liệu. DHCP snooping chia cổng thành hai loại:
+- **Trusted**: hướng về server thật, được gửi Offer và ACK.
+- **Untrusted**: cổng người dùng (mặc định), chỉ được xin.
+
+```
+SW1(config)# ip dhcp snooping
+SW1(config)# ip dhcp snooping vlan 10
+SW1(config)# no ip dhcp snooping information option
+SW1(config)# interface g0/24
+SW1(config-if)# ip dhcp snooping trust
+SW1(config)# interface range g0/1 - 20
+SW1(config-if-range)# ip dhcp snooping limit rate 10
+```
+Switch ghi **bảng binding**: MAC, IP, VLAN, cổng. Bảng này là nền cho tính năng kế tiếp. Quên `trust` ở uplink thì cả VLAN không xin được địa chỉ.
+
+## Dynamic ARP inspection (DAI)
+ARP tin tất cả, nên kẻ xấu chỉ cần nói "Tôi là gateway đây". DAI so từng gói ARP với bảng binding, sai thì bỏ.
+```
+SW1(config)# ip arp inspection vlan 10
+SW1(config)# interface g0/24
+SW1(config-if)# ip arp inspection trust
+```
+Máy đặt IP tĩnh không có trong bảng binding nên sẽ bị chặn, phải khai báo bằng ARP ACL.
+
+```net
+node u 0 0 Người dùng | untrusted
+node x 0 1 Kẻ giả mạo | bị chặn
+node sw 1 0 Switch | snooping + DAI
+node s 2 0 DHCP thật | cổng trusted
+link u sw xin IP
+link x sw Offer giả !
+link sw s được tin
+caption Chỉ cổng trusted được phép gửi Offer. Offer từ cổng người dùng bị bỏ ngay.
+```
+
+## Storm control: chặn bão broadcast
+```
+SW1(config-if)# storm-control broadcast level 5.00
+SW1(config-if)# storm-control action shutdown
+```
+Broadcast vượt 5% băng thông thì bỏ bớt, hoặc khóa cổng nếu có `action shutdown`.
+
+## RA guard: chống router IPv6 giả
+Máy giả có thể gửi RA để tự nhận là gateway IPv6. RA guard chặn RA đến từ cổng người dùng.
+```
+SW1(config)# ipv6 nd raguard policy NGUOI-DUNG
+SW1(config-nd-raguard)# device-role host
+SW1(config)# interface g0/5
+SW1(config-if)# ipv6 nd raguard attach-policy NGUOI-DUNG
+```
+
+## Kiểm tra
+```
+show port-security interface g0/1
+show ip dhcp snooping binding
+show ip arp inspection statistics
+show storm-control
+```
+
+? Mặc định port security cho mấy MAC, vi phạm thì sao?
+= 1 MAC, vi phạm thì khóa cổng (shutdown, err-disabled).
+? restrict khác protect ở điểm nào?
+= restrict có ghi log và tăng bộ đếm, protect thì âm thầm bỏ.
+? DAI dựa vào bảng nào?
+= Bảng binding của DHCP snooping.
+? Bật DHCP snooping xong cả VLAN không xin được IP. Thiếu gì?
+= ip dhcp snooping trust ở cổng hướng về DHCP server.
+? RA guard chống điều gì?
+= Thiết bị giả gửi Router Advertisement để tự nhận là gateway IPv6.
+
+# 30 | VPN và IPsec | 40 | Mục 4.5
+Bạn cần gửi tài liệu mật qua đường công cộng. Bạn đặt nó vào két sắt, khóa lại rồi gửi. Người ngoài thấy két đi qua nhưng không biết bên trong có gì. **VPN** là đường hầm như thế trên Internet.
+
+## Hai kiểu VPN
+| | Site-to-site | Remote access |
+|---|---|---|
+| Nối | Văn phòng với văn phòng | Một người với công ty |
+| Ai lo mã hóa | Router hoặc firewall hai đầu | Phần mềm trên máy người dùng |
+| Người dùng có biết không | Không, luôn bật | Có, phải bấm kết nối |
+| Ví dụ | IPsec giữa hai chi nhánh | Cisco Secure Client |
+
+## IPsec bảo vệ những gì
+- **Bí mật**: mã hóa bằng AES.
+- **Toàn vẹn**: phát hiện nội dung bị sửa, bằng SHA.
+- **Xác thực**: đúng là đối tác, bằng khóa chia sẻ hoặc chứng chỉ.
+- **Chống phát lại**: gói cũ gửi lại bị từ chối.
+
+## Các mảnh ghép
+| Mảnh | Vai trò | Số hiệu |
+|---|---|---|
+| IKE (v2) | Thỏa thuận thuật toán, trao đổi khóa | UDP 500, qua NAT thì UDP 4500 |
+| ESP | Mã hóa và bảo vệ dữ liệu | Giao thức IP 50 |
+| AH | Chỉ bảo vệ toàn vẹn, **không** mã hóa | Giao thức IP 51 |
+
+Thực tế gần như luôn dùng ESP. AH không đi qua NAT được vì NAT sửa địa chỉ mà AH đang bảo vệ.
+
+**Diffie-Hellman** cho phép hai bên tạo ra cùng một khóa bí mật dù trao đổi trên đường công khai.
+
+Quá trình có hai chặng: chặng 1 dựng kênh an toàn để nói chuyện (IKE SA), chặng 2 dựng kênh chở dữ liệu (IPsec SA).
+
+## Tunnel mode và transport mode
+```net
+node a 0 0 Chi nhánh | 10.1.1.0/24
+node r1 1 0 R1 | mã hóa
+node r2 2 0 R2 | giải mã
+node b 3 0 Trụ sở | 10.2.2.0/24
+link a r1 gói thường
+link r1 r2 đường hầm
+link r2 b gói thường
+caption Tunnel mode: cả gói gốc nằm trong gói mới. Internet chỉ thấy IP của R1 và R2.
+```
+- **Tunnel mode**: mã hóa **cả gói gốc**, thêm header IP mới. Dùng cho site-to-site. Đây là mặc định.
+- **Transport mode**: chỉ mã hóa **phần nội dung**, giữ header IP gốc. Dùng giữa hai máy trực tiếp, hoặc khi đã có đường hầm khác như GRE bên ngoài.
+
+**GRE over IPsec**: GRE chở được multicast (nên chạy được OSPF) nhưng không mã hóa, còn IPsec thì mã hóa. Ghép lại được cả hai.
+
+? Nối hai chi nhánh cố định thì dùng loại VPN nào?
+= Site-to-site.
+? ESP và AH khác nhau điểm nào quan trọng nhất?
+= ESP có mã hóa, AH không mã hóa.
+? IKE dùng cổng nào?
+= UDP 500, và UDP 4500 khi đi qua NAT.
+? Tunnel mode khác transport mode thế nào?
+= Tunnel bọc cả gói gốc trong header IP mới, transport giữ header IP gốc và chỉ bảo vệ phần nội dung.
+? Vì sao dùng GRE kèm IPsec?
+= GRE chở multicast như OSPF, IPsec lo mã hóa.

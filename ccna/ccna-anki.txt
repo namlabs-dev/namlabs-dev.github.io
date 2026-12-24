@@ -1,0 +1,174 @@
+#separator:tab
+#html:false
+#notetype:Basic
+#deck:CCNA v2.0
+#tags column:3
+Switch và router khác nhau ở điểm cốt lõi nào?	Switch chuyển dữ liệu trong cùng một mạng, router chuyển dữ liệu giữa các mạng khác nhau.	bai-01
+Default gateway là gì?	Địa chỉ của router mà máy gửi tới khi đích nằm ngoài mạng của nó.	bai-01
+Địa chỉ MAC và IP dùng để làm gì?	MAC để giao trong cùng mạng, IP để xác định mạng và đi giữa các mạng.	bai-01
+Tên đơn vị dữ liệu ở tầng 4, 3, 2 là gì?	Segment, packet, frame.	bai-02
+Khi gói qua router, địa chỉ nào đổi, địa chỉ nào giữ?	MAC đổi ở mỗi chặng, IP giữ nguyên nếu không có NAT.	bai-02
+Router làm việc chủ yếu ở tầng nào? Switch thường ở tầng nào?	Router tầng 3, switch thường tầng 2.	bai-02
+Encapsulation là gì?	Mỗi tầng bọc thêm header của mình quanh dữ liệu nhận từ tầng trên.	bai-02
+Cổng hiện administratively down thì sửa thế nào?	Vào interface đó và gõ no shutdown.	bai-03
+Mạng chậm, late collisions tăng ở một đầu, CRC tăng ở đầu kia. Nghi gì?	Duplex mismatch.	bai-03
+Khoảng cách tối đa của cáp đồng Ethernet thông thường?	100 mét.	bai-03
+Nối hai tòa nhà cách nhau 5 km thì dùng cáp nào?	Cáp quang single-mode.	bai-03
+Lệch speed và lệch duplex khác nhau ra sao về triệu chứng?	Lệch speed thì link thường không lên. Lệch duplex thì link vẫn lên nhưng chậm và nhiều lỗi.	bai-03
+Switch học địa chỉ MAC nguồn hay đích?	MAC nguồn, kèm cổng nhận frame.	bai-04
+Switch làm gì khi chưa biết MAC đích?	Flood ra mọi cổng cùng VLAN, trừ cổng nhận vào.	bai-04
+Máy gửi tới một IP ở mạng khác thì ARP hỏi MAC của ai?	Của default gateway.	bai-04
+ARP request và ARP reply gửi theo kiểu nào?	Request là broadcast, reply là unicast.	bai-04
+Thiết bị nào ngăn broadcast lan sang mạng khác?	Router, hoặc thiết bị tầng 3 nói chung.	bai-04
+Lệnh nào vào chế độ cấu hình chung?	configure terminal, gõ từ chế độ privileged.	bai-05
+running-config và startup-config khác nhau thế nào?	running ở RAM, đang chạy và mất khi tắt máy. startup ở NVRAM, nạp lúc khởi động.	bai-05
+Lệnh xem nhanh IP và trạng thái mọi cổng?	show ip interface brief	bai-05
+Vừa đặt IP cho cổng router mà cổng vẫn tắt, thiếu lệnh gì?	no shutdown	bai-05
+Chạy lệnh show khi đang ở chế độ cấu hình thì thêm gì phía trước?	do	bai-05
+/24 tương đương mask nào, có bao nhiêu host?	255.255.255.0, 254 host.	bai-06
+Ba dải địa chỉ private?	10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.	bai-06
+Đổi 77 sang nhị phân.	01001101 (64 + 8 + 4 + 1).	bai-06
+Máy có IP 169.254.x.x nói lên điều gì?	Máy không xin được địa chỉ từ DHCP server.	bai-06
+Vì sao phải trừ 2 khi tính số host?	Bỏ địa chỉ mạng và địa chỉ broadcast.	bai-06
+192.168.10.77/27: địa chỉ mạng, broadcast, số host?	Mạng 192.168.10.64, broadcast 192.168.10.95, 30 host.	bai-07
+Bước nhảy tính thế nào?	256 trừ octet của mask tại vị trí ranh giới.	bai-07
+Cần 50 máy thì dùng prefix nhỏ gọn nhất nào?	/26, có 62 host.	bai-07
+172.16.45.200/20 thuộc mạng nào?	172.16.32.0/20.	bai-07
+/30 có mấy host dùng được, thường dùng ở đâu?	2 host, cho đường nối điểm - điểm giữa hai router.	bai-07
+Vì sao VLSM cấp mạng lớn trước?	Để các ranh giới luôn khớp bước nhảy và không bị chồng lấn, đỡ lãng phí.	bai-08
+Ping được máy cùng mạng nhưng không ra ngoài. Kiểm tra gì trước?	Default gateway của máy.	bai-08
+Ping IP được, ping tên miền không được. Lỗi ở đâu?	DNS.	bai-08
+Máy 10.1.1.200/25 có gateway 10.1.1.1 thì sao?	Sai, vì gateway nằm ở mạng 10.1.1.0/25, còn máy ở 10.1.1.128/25.	bai-08
+Rút gọn 2001:0db8:0000:0001:0000:0000:0000:00ab.	2001:db8:0:1::ab	bai-09
+Địa chỉ bắt đầu bằng fe80 là loại gì?	Link-local, chỉ có giá trị trong một đường nối.	bai-09
+EUI-64 của MAC 00:1A:2B:3C:4D:5E?	021a:2bff:fe3c:4d5e	bai-09
+Giao thức nào thay ARP trong IPv6?	NDP, dùng Neighbor Solicitation và Neighbor Advertisement.	bai-09
+Lệnh nào bật định tuyến IPv6 trên router?	ipv6 unicast-routing	bai-09
+Ba bước bắt tay TCP theo thứ tự?	SYN, SYN-ACK, ACK.	bai-10
+SSH, HTTPS, DNS dùng cổng nào?	SSH TCP 22, HTTPS TCP 443, DNS UDP và TCP 53.	bai-10
+Vì sao gọi thoại dùng UDP?	Cần nhanh và đều, gửi lại gói cũ không còn ích gì.	bai-10
+Hai tab trình duyệt cùng mở một trang, máy phân biệt bằng gì?	Bằng cổng nguồn khác nhau của mỗi kết nối.	bai-10
+Một VLAN tương ứng với gì ở tầng 3?	Một subnet, và cũng là một broadcast domain.	bai-11
+Hai lệnh đưa cổng vào VLAN 10?	switchport mode access, rồi switchport access vlan 10.	bai-11
+Lệnh cho điện thoại IP dùng VLAN 110?	switchport voice vlan 110	bai-11
+Cùng switch, khác VLAN, có ping được nhau không?	Không, trừ khi có thiết bị tầng 3 định tuyến giữa hai VLAN.	bai-11
+Trunk khác access port thế nào?	Trunk chở nhiều VLAN có dán nhãn, access chỉ phục vụ một VLAN dữ liệu và không dán nhãn.	bai-12
+Native VLAN là gì, mặc định là số nào?	VLAN đi qua trunk không dán nhãn, mặc định VLAN 1.	bai-12
+Thêm VLAN 30 vào trunk mà không mất VLAN cũ?	switchport trunk allowed vlan add 30	bai-12
+Hai đầu đều dynamic auto thì kết quả?	Không thành trunk, cả hai chỉ chờ.	bai-12
+Lệnh kiểm tra trunk?	show interfaces trunk	bai-12
+Router-on-a-stick cần cổng switch ở chế độ nào?	Trunk.	bai-13
+Lệnh bật định tuyến trên switch tầng 3?	ip routing	bai-13
+SVI bị down dù đã no shutdown, nghĩ tới gì?	VLAN chưa tạo, hoặc không có cổng nào đang hoạt động trong VLAN đó.	bai-13
+Biến cổng switch tầng 3 thành cổng router?	no switchport	bai-13
+Vì sao switch tầng 2 cần ip default-gateway?	Để quản trị viên ở mạng khác truy cập được switch.	bai-13
+Hai đầu đều passive thì sao?	Không thành nhóm vì không bên nào chủ động.	bai-14
+Ký hiệu SU và P trong show etherchannel summary nghĩa là gì?	Nhóm tầng 2 đang dùng, và cổng đã vào nhóm thành công.	bai-14
+Gộp 2 dây 1 Gbps thì chép một file có đạt 2 Gbps không?	Không, một luồng chỉ đi trên một dây.	bai-14
+Những thuộc tính nào phải giống nhau giữa các cổng?	Speed, duplex, chế độ access hoặc trunk, VLAN allowed, native VLAN.	bai-14
+Switch nào thành root bridge?	Switch có Bridge ID nhỏ nhất: priority nhỏ nhất, bằng nhau thì MAC nhỏ nhất.	bai-15
+Priority mặc định của VLAN 10 hiển thị là bao nhiêu?	32778, tức 32768 cộng 10.	bai-15
+Ba trạng thái cổng của Rapid STP?	Discarding, learning, forwarding.	bai-15
+Cost của link 1 Gbps và 100 Mbps?	4 và 19.	bai-15
+Root bridge có root port không?	Không, bình thường các cổng của nó đều là designated.	bai-15
+PortFast dùng cho cổng nào?	Cổng nối thiết bị cuối, không dùng cho cổng nối switch.	bai-16
+Cổng có BPDU guard nhận BPDU thì sao?	Bị khóa, chuyển sang err-disabled.	bai-16
+Tính năng nào ngăn switch lạ chiếm quyền root nhưng vẫn cho nó kết nối?	Root guard.	bai-16
+Các bước mở cổng err-disabled?	Tìm và gỡ nguyên nhân, rồi shutdown và no shutdown.	bai-16
+Loop guard bảo vệ khỏi điều gì?	BPDU ngừng tới do lỗi, như link một chiều, làm cổng chặn mở nhầm và gây vòng lặp.	bai-16
+Giao thức nào thấy được láng giềng không phải của Cisco?	LLDP.	bai-17
+Trong show cdp neighbors, cột Port ID là cổng của ai?	Của thiết bị láng giềng.	bai-17
+AP tự quản lý phát 3 SSID thuộc 3 VLAN thì cổng switch để chế độ nào?	Trunk.	bai-17
+Công suất của PoE và PoE+?	15,4 W và 30 W.	bai-17
+Ping trên IOS hiện dấu chấm và dấu chấm than nghĩa là gì?	Chấm là hết giờ chờ, chấm than là nhận được trả lời.	bai-18
+Vì sao cần extended ping?	Để chọn địa chỉ nguồn, kiểm tra đúng đường về của mạng người dùng.	bai-18
+Bắt gói thấy SYN rồi RST thì nghĩa là gì?	Tới được máy đích nhưng không có dịch vụ nào mở ở cổng đó.	bai-18
+Một VLAN mất mạng, các VLAN khác vẫn chạy. Nghi gì?	Trunk không cho VLAN đó qua, SVI hoặc gateway của VLAN đó, hoặc DHCP.	bai-18
+Trong [110/20], hai số là gì?	110 là administrative distance, 20 là metric.	bai-19
+Có 10.0.0.0/8 static và 10.1.1.0/24 OSPF, gói tới 10.1.1.5 đi đường nào?	Đường OSPF /24, vì prefix dài nhất thắng trước.	bai-19
+AD của connected, static, OSPF?	0, 1, 110.	bai-19
+Khi nào router xét tới metric?	Khi cùng prefix và cùng nguồn học.	bai-19
+Không có route khớp và không có default route thì sao?	Router bỏ gói.	bai-19
+Viết default route IPv4 tới 203.0.113.1.	ip route 0.0.0.0 0.0.0.0 203.0.113.1	bai-20
+Floating static hoạt động nhờ đâu?	Đặt AD cao hơn đường chính nên chỉ vào bảng khi đường chính mất.	bai-20
+Next hop IPv6 là link-local thì cần thêm gì?	Cổng ra.	bai-20
+Gói tới đích nhưng ping vẫn thất bại, nghĩ tới gì trước?	Thiếu route chiều về.	bai-20
+Host route có mask nào?	/32 với IPv4, /128 với IPv6.	bai-20
+Những gì phải khớp để hai router OSPF kết bạn?	Subnet và mask, area, hello/dead timer, MTU, xác thực.	bai-21
+Process ID có cần giống nhau không?	Không, nó chỉ có ý nghĩa nội bộ.	bai-21
+DR được bầu theo tiêu chí nào?	Priority cao nhất, bằng nhau thì Router ID cao nhất.	bai-21
+Hai DROTHER ở trạng thái 2-Way có phải lỗi không?	Không, đó là trạng thái bình thường.	bai-21
+Thứ tự chọn Router ID?	Đặt tay, rồi loopback IP lớn nhất, rồi IP cổng lớn nhất.	bai-21
+Wildcard của /26?	0.0.0.63	bai-22
+Lệnh network trong OSPF thật ra làm gì?	Bật OSPF trên những cổng có IP khớp, và quảng bá mạng của các cổng đó.	bai-22
+passive-interface có tác dụng gì?	Ngừng gửi Hello ra cổng đó nhưng vẫn quảng bá mạng của cổng.	bai-22
+Router chỉ có IPv6 chạy OSPFv3 cần đặt tay gì?	Router ID dạng IPv4.	bai-22
+FULL/DR trong show ip ospf neighbor cho biết gì?	Đã đồng bộ đầy đủ, và router láng giềng đang là DR.	bai-22
+Host dùng địa chỉ nào làm gateway khi có HSRP?	Địa chỉ IP ảo của nhóm.	bai-23
+R1 priority cao hơn, sống lại nhưng không giành lại vai Active. Thiếu gì?	standby preempt trên R1.	bai-23
+Cả hai router đều Active nghĩa là gì?	Chúng không nhận được Hello của nhau, thường do lỗi tầng 2 hoặc lệch cấu hình nhóm.	bai-23
+VRRP gọi router chính và phụ là gì?	Master và Backup.	bai-23
+Bằng priority thì router nào thắng?	Router có IP cổng cao hơn.	bai-23
+Bốn bước DHCP?	Discover, Offer, Request, Acknowledge.	bai-24
+ip helper-address đặt ở đâu?	Ở cổng tầng 3 phía máy khách, trỏ tới IP của DHCP server.	bai-24
+Server và client dùng cổng nào?	Server UDP 67, client UDP 68.	bai-24
+Máy có IP và ping được máy cùng mạng nhưng không ra ngoài. Xem gì trong pool?	default-router.	bai-24
+Lệnh xem địa chỉ đã cấp?	show ip dhcp binding	bai-24
+Bản ghi nào cho biết nơi nhận email của miền?	MX.	bai-25
+CNAME khác A thế nào?	CNAME trỏ tên tới một tên khác, A trỏ tên tới IPv4.	bai-25
+MX ưu tiên 10 và 20, cái nào dùng trước?	10, số nhỏ được ưu tiên.	bai-25
+Tra IP ra tên dùng bản ghi nào?	PTR.	bai-25
+NXDOMAIN nghĩa là gì?	Tên được hỏi không tồn tại.	bai-25
+PAT phân biệt các máy dùng chung một IP bằng gì?	Số cổng.	bai-26
+Inside local là gì?	Địa chỉ của máy bên trong, nhìn từ bên trong, thường là IP private.	bai-26
+Pool NAT chỉ có một địa chỉ mà thiếu overload thì thấy gì?	Chỉ một máy ra ngoài được tại một thời điểm với một IP.	bai-26
+Máy chủ web nội bộ cần bên ngoài truy cập ổn định thì dùng kiểu nào?	Static NAT hoặc mở cổng tĩnh.	bai-26
+Hai lệnh bắt buộc trên cổng khi làm NAT?	ip nat inside và ip nat outside.	bai-26
+Cuối mỗi ACL luôn có gì?	Một dòng deny any ẩn.	bai-27
+Standard ACL đặt gần đâu, extended đặt gần đâu?	Standard gần đích, extended gần nguồn.	bai-27
+Viết dòng cho 192.168.1.0/24 vào HTTPS của 10.2.2.10.	permit tcp 192.168.1.0 0.0.0.255 host 10.2.2.10 eq 443	bai-27
+Giới hạn ai được SSH vào router bằng lệnh nào trên vty?	access-class	bai-27
+ACL có deny host A đặt sau permit cả mạng chứa A thì A có bị chặn không?	Không, vì khớp dòng permit trước.	bai-27
+Vì sao không dùng Telnet?	Nó gửi mọi thứ, kể cả mật khẩu, không mã hóa.	bai-28
+Ba chữ A trong AAA?	Authentication, Authorization, Accounting.	bai-28
+TACACS+ và RADIUS dùng cổng nào?	TACACS+ TCP 49, RADIUS UDP 1812 và 1813.	bai-28
+group tacacs+ local: khi nào dùng tài khoản local?	Khi máy chủ TACACS+ không trả lời, không phải khi sai mật khẩu.	bai-28
+Hai cách chép file có mã hóa?	SCP và SFTP, đều chạy trên SSH.	bai-28
+Mặc định port security cho mấy MAC, vi phạm thì sao?	1 MAC, vi phạm thì khóa cổng (shutdown, err-disabled).	bai-29
+restrict khác protect ở điểm nào?	restrict có ghi log và tăng bộ đếm, protect thì âm thầm bỏ.	bai-29
+DAI dựa vào bảng nào?	Bảng binding của DHCP snooping.	bai-29
+Bật DHCP snooping xong cả VLAN không xin được IP. Thiếu gì?	ip dhcp snooping trust ở cổng hướng về DHCP server.	bai-29
+RA guard chống điều gì?	Thiết bị giả gửi Router Advertisement để tự nhận là gateway IPv6.	bai-29
+Nối hai chi nhánh cố định thì dùng loại VPN nào?	Site-to-site.	bai-30
+ESP và AH khác nhau điểm nào quan trọng nhất?	ESP có mã hóa, AH không mã hóa.	bai-30
+IKE dùng cổng nào?	UDP 500, và UDP 4500 khi đi qua NAT.	bai-30
+Tunnel mode khác transport mode thế nào?	Tunnel bọc cả gói gốc trong header IP mới, transport giữ header IP gốc và chỉ bảo vệ phần nội dung.	bai-30
+Vì sao dùng GRE kèm IPsec?	GRE chở multicast như OSPF, IPsec lo mã hóa.	bai-30
+Ba kênh không chồng nhau ở 2.4 GHz?	1, 6, 11.	bai-31
+-50 dBm và -75 dBm, cái nào mạnh hơn?	-50 dBm.	bai-31
+WPA3-Personal dùng cơ chế gì thay cho PSK?	SAE.	bai-31
+Wi-Fi doanh nghiệp xác thực từng người bằng gì?	802.1X với RADIUS.	bai-31
+Vì sao phòng đông AP không nên để kênh 80 MHz?	Còn ít kênh riêng biệt, AP dễ trùng kênh và gây nhiễu nhau.	bai-31
+AP lightweight nói chuyện với WLC bằng giao thức nào?	CAPWAP, UDP 5246 và 5247.	bai-32
+Đã vào Wi-Fi nhưng IP là 169.254.x.x. Lỗi ở cửa nào?	DHCP, có thể do SSID gắn sai VLAN.	bai-32
+Cắm dây chạy, Wi-Fi cùng VLAN không chạy. Khoanh vùng ở đâu?	Phần vô tuyến, cấu hình SSID hoặc bảo mật Wi-Fi.	bai-32
+Lệnh Windows xem tín hiệu Wi-Fi đang kết nối?	netsh wlan show interfaces	bai-32
+Type 1 khác Type 2 ở đâu?	Type 1 chạy trực tiếp trên phần cứng, type 2 chạy trên một hệ điều hành.	bai-33
+Container dùng chung gì với máy chủ mà VM thì không?	Nhân hệ điều hành.	bai-33
+Vì sao cổng nối máy chủ ảo hóa thường là trunk?	Vì các VM trên đó thuộc nhiều VLAN khác nhau.	bai-33
+Thành phần nào nối các VM trong một máy chủ?	Switch ảo (vSwitch).	bai-33
+Mức syslog nào nặng nhất?	0, Emergency.	bai-34
+logging trap warnings thì gửi những mức nào?	Từ 0 đến 4.	bai-34
+Trong %LINK-3-UPDOWN, số 3 và chữ LINK là gì?	3 là severity (Error), LINK là facility.	bai-34
+SNMP Trap và Inform khác nhau ở đâu?	Inform cần xác nhận, trap thì không.	bai-34
+Mức bảo mật cao nhất của SNMPv3?	authPriv, có xác thực và mã hóa.	bai-34
+Ansible có cần cài phần mềm lên thiết bị không?	Không, nó dùng SSH (agentless).	bai-35
+Module nào chạy lệnh show trên thiết bị Cisco IOS?	cisco.ios.ios_command	bai-35
+Northbound và southbound API khác nhau thế nào?	Northbound nối controller với ứng dụng, southbound nối controller với thiết bị.	bai-35
+Idempotent nghĩa là gì?	Chạy lại nhiều lần vẫn cho cùng kết quả, không sửa thứ đã đúng.	bai-35
+Infrastructure as code khác viết script lẻ ở đâu?	Cấu hình là file có quản lý phiên bản, được duyệt, và là nguồn chuẩn để áp dụng.	bai-35
+Agentic AI khác AI tạo sinh thông thường ở đâu?	Nó tự lập kế hoạch và thực hiện hành động nhiều bước để đạt mục tiêu, không chỉ trả lời.	bai-36
+Kể các thành phần của một prompt tốt.	Persona, instructions, bối cảnh, output format, và cân nhắc data classification.	bai-36
+Có nên dán running-config đầy đủ vào AI công cộng không?	Không, nó chứa thông tin mật như mật khẩu, khóa và sơ đồ địa chỉ.	bai-36
+AI khuyên một lệnh lạ. Làm gì trước khi dùng?	Đối chiếu tài liệu chính hãng, thử trong lab, có người duyệt và đường lui.	bai-36
+Hai nguyên tắc khi cho agent truy cập thiết bị thật?	Quyền tối thiểu và người duyệt trước khi thay đổi.	bai-36
