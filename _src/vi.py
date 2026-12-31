@@ -58,7 +58,7 @@ T = {
 
     'home': {
         'title': 'namlabs – Game giải đố & luyện trí não cho Android',
-        'desc': 'namlabs làm các game giải đố và luyện trí não đơn giản, chơi offline trên Android, gồm Sudoku và Sky Hop.',
+        'desc': 'namlabs làm các game giải đố và luyện trí não chơi offline trên Android, gồm Sudoku, Sky Hop, và ứng dụng Lịch Vạn Niên.',
         'eyebrow': 'Miễn phí trên Google Play',
         'h1': 'Game nhỏ giúp <span class="grad">đầu óc minh mẫn</span>.',
         'lead': 'namlabs làm các game giải đố và luyện trí não gọn gàng, nhẹ nhàng cho Android. Dễ học, khó dứt ra, và đều chơi được khi không có mạng.',

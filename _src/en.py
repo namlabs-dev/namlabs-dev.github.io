@@ -58,7 +58,7 @@ T = {
 
     'home': {
         'title': 'namlabs – Puzzle & Brain Games for Android',
-        'desc': 'namlabs makes simple, offline-friendly puzzle and brain-training games for Android, including Sudoku and Sky Hop.',
+        'desc': 'namlabs makes simple, offline-friendly puzzle and brain-training games for Android, including Sudoku and Sky Hop, plus a Vietnamese lunar calendar.',
         'eyebrow': 'Free on Google Play',
         'h1': 'Small games that keep your <span class="grad">brain sharp</span>.',
         'lead': 'namlabs makes clean, calm puzzle and brain-training games for Android. Quick to learn, hard to put down, and they all play offline.',

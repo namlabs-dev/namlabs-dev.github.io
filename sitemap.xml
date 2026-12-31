@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://namlabs.dev/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://namlabs.dev/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
@@ -19,7 +19,7 @@
   <url><loc>https://namlabs.dev/sudoku/techniques/naked-triple.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/sudoku/techniques/x-wing.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/privacy.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://namlabs.dev/vi/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
@@ -38,7 +38,7 @@
   <url><loc>https://namlabs.dev/vi/sudoku/techniques/naked-triple.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/sudoku/techniques/x-wing.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/privacy.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://namlabs.dev/ja/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/ja/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/ja/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
@@ -164,4 +164,7 @@
     <loc>https://namlabs.dev/ccna/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
+  <url><loc>https://namlabs.dev/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
 </urlset>

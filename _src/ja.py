@@ -59,7 +59,7 @@ T = {
 
     'home': {
         'title': 'namlabs – Android向けパズル・脳トレゲーム',
-        'desc': 'namlabs は、オフラインで遊べるシンプルなパズル・脳トレゲームを Android 向けに作っています。ナンプレアプリ「Sudoku」や暗算ゲーム「Sky Hop」など。',
+        'desc': 'namlabs は、オフラインで遊べるシンプルなパズル・脳トレゲームを Android 向けに作っています。ナンプレアプリ「Sudoku」や暗算ゲーム「Sky Hop」、ベトナム旧暦カレンダーなど。',
         'eyebrow': 'Google Play で無料',
         'h1': '<span class="grad">頭がさえる</span>、小さなゲーム。',
         'lead': 'namlabs は、すっきり落ち着いたパズル・脳トレゲームを Android 向けに作っています。すぐ覚えられて、ついもう一回。どれもオフラインで遊べます。',

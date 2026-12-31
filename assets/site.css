@@ -189,6 +189,37 @@ main > section.hero + section { border-top: 0; }
 .play-badge, .store-badge { transition: opacity .15s; }
 .play-badge:hover, .store-badge:hover { opacity: .85; }
 
+/* ── App showcase (home) and feature rows ── */
+.showcase {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center;
+  padding: 48px; border-radius: 20px; border: 1px solid var(--line-2); overflow: hidden;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--game) 30%, var(--card)), var(--card) 70%);
+}
+.showcase h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.03em; }
+.showcase h2 + p { margin: 10px 0 20px; color: var(--muted); font-size: 17px; }
+.showcase .ticks { margin-bottom: 28px; }
+.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ticks li { position: relative; padding-left: 28px; color: var(--text); font-size: 16px; line-height: 1.5; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; background: color-mix(in srgb, var(--game-2) 85%, #fff);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.2 11.4 2.8 8l-1 1 4.4 4.4 8-8-1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.2 11.4 2.8 8l-1 1 4.4 4.4 8-8-1-1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 20px; }
+.feature {
+  display: grid; grid-template-columns: 1fr 200px; gap: 28px; padding: 28px 28px 0; overflow: hidden;
+  border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+}
+.feature h3 { font-size: 21px; margin-bottom: 10px; }
+.feature p { margin: 0 0 18px; color: var(--muted); font-size: 16px; }
+.feature > div { padding-bottom: 28px; }
+.feature .ticks li { font-size: 15px; }
+.feature img { width: 200px; height: 330px; object-fit: cover; object-position: top; align-self: end; border-radius: 18px 18px 0 0; border: 1px solid rgba(255, 255, 255, .1); border-bottom: 0; }
+@media (max-width: 880px) { .showcase { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px; } }
+@media (max-width: 520px) {
+  .feature { grid-template-columns: 1fr; gap: 0; padding: 24px 20px 0; }
+  .feature > div { padding-bottom: 24px; }
+  .feature img { width: min(240px, 80%); height: 300px; justify-self: center; }
+}
+
 /* ── Feature tiles ── */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .tile { background: var(--card); padding: 26px 24px; }

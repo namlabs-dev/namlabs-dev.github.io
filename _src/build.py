@@ -2,7 +2,7 @@
 
     python3 _src/build.py
 
-Writes the home page, the Sudoku and Sky Hop pages, a page for each game in
+Writes the home page, the Sudoku, Sky Hop and Lunar Calendar pages, a page for each game in
 stores.GAMES (text read from the game repo's Play listing; set NAMLABS_REPOS if
 the repos aren't in /home/namth/Development), the Sudoku guide and the technique
 articles for every language, then refreshes sitemap.xml. The
@@ -16,6 +16,7 @@ import re
 from diagrams import DIAGRAMS
 import en
 import ja
+import lunar
 import tech_more
 import vi
 from stores import GAMES, IOS, IOS_LIVE, listing
@@ -89,6 +90,16 @@ def stores(slug, app, lang, t, play_live=True, small=False):
     return out
 
 
+# Hand-written sections linked from the home page footer.
+HOME_LINKS = {
+    'en': '''
+      <a href="/case-studies/">Case studies</a>
+      <a href="/ccna/" hreflang="vi">CCNA course (Vietnamese)</a>''',
+    'vi': '''
+      <a href="/ccna/">Khóa học CCNA</a>''',
+}
+
+
 def page(lang, path, *, title, desc, body, data, og='website', style='', preload=None, policy=None):
     t = TEXT[lang]
     url = SITE + href(lang, path)
@@ -156,8 +167,9 @@ def page(lang, path, *, title, desc, body, data, og='website', style='', preload
     <nav>
       <a href="{href(lang, "sudoku/")}">Sudoku</a>
       <a href="{href(lang, "sky-hop/")}">Sky Hop</a>
+      <a href="{href(lang, "lunar-calendar/")}">{lunar.TEXT[lang]["name"]}</a>
       <a href="{href(lang, "sudoku/how-to-play.html")}">{t["how_to_play_sudoku"]}</a>
-      <a href="{href(lang, "sudoku/techniques/")}">{t["techniques"]}</a>
+      <a href="{href(lang, "sudoku/techniques/")}">{t["techniques"]}</a>{HOME_LINKS.get(lang, "") if path == "" else ""}
       <a href="https://www.youtube.com/@namlabsdev" rel="me">YouTube</a>
       <a href="https://www.tiktok.com/@namlabsdev" rel="me">TikTok</a>
       <a href="https://www.facebook.com/namlabsdev" rel="me">Facebook</a>
@@ -214,7 +226,7 @@ def tech_cards(lang):
 
 # ── Home ──────────────────────────────────────────────────────────────────
 
-POLICIES = [('logic-puzzles', 'Logic Puzzles'), ('park-out', 'Night Parking'), ('sky-hop', 'Sky Hop'),
+POLICIES = [('logic-puzzles', 'Logic Puzzles'), ('lunar-calendar', 'Lịch Vạn Niên'), ('park-out', 'Night Parking'), ('sky-hop', 'Sky Hop'),
             ('sudoku', 'Sudoku'), ('tangle-out', 'Tangle Out'), ('tile-trio', 'Word Trio'),
             ('water-sort', 'Water Sort'), ('youtube-tools', 'NamTH Video Tools')]
 
@@ -241,6 +253,30 @@ def game_card(lang, slug, app, name, colors, c, live=True):
 </article>'''
 
 
+def screens(names, alts=('', '', '')):
+    return ''.join(f'<img src="/img/{lunar.SLUG}/{n}.webp" alt="{esc(a)}" loading="lazy" width="540" height="960">'
+                   for n, a in zip(names, alts))
+
+
+def lunar_showcase(lang):
+    """The Lunar Calendar panel on the home page."""
+    t, g = TEXT[lang], lunar.TEXT[lang]
+    return f'''<section id="lunar-calendar" style="--game:{lunar.COLORS[0]};--game-2:{lunar.COLORS[1]}"><div class="wrap"><div class="showcase">
+  <div>
+    <div class="app-head"><img src="/img/{lunar.SLUG}/icon-256.webp" alt="{t["icon_alt"].format(g["name"])}" loading="lazy" width="72" height="72"><div class="meta"><b>{g["eyebrow"]}</b><br>{g["meta"]}</div></div>
+    <h2>{g["home_h"]}</h2>
+    <p>{g["home_p"]}</p>
+    {ticks(g["home_list"])}
+    <div class="btn-row">{stores(lunar.SLUG, lunar.PACKAGE, lang, t)}<a class="btn btn-ghost" href="{href(lang, lunar.SLUG + "/")}">{g["more"]} →</a></div>
+  </div>
+  <div class="fan" aria-hidden="true">{screens(("month", "home", "good-days"))}</div>
+</div></div></section>'''
+
+
+def ticks(items):
+    return '<ul class="ticks">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+
+
 def home(lang):
     t, h = TEXT[lang], TEXT[lang]['home']
     cards = (game_card(lang, 'sudoku', 'sudoku', 'Sudoku', ('#8a2be2', '#6366f1'), h['sudoku'])
@@ -250,6 +286,9 @@ def home(lang):
                                  {'sub': t['game_meta'], 'p': esc(listing(app, lang)['short']), 'tags': []}, live)
                        for slug, app, name, colors, live in GAMES))
     policies = ''.join(f'<li><a href="/{s}/privacy-policy.html">{n}</a></li>' for s, n in POLICIES)
+    # The calendar is a Vietnamese app: first for Vietnamese visitors, after the games for the rest.
+    app = lunar_showcase(lang)
+    before, after = (app + '\n', '') if lang == 'vi' else ('', '\n' + app)
     body = f'''<section class="hero"><div class="wrap">
   <div>
     <span class="eyebrow rise"><i></i>{h["eyebrow"]}</span>
@@ -263,11 +302,11 @@ def home(lang):
   </div>
   {fan(lang, [("sky-hop", 1), ("sudoku", 1), ("logic-puzzles", 1)])}
 </div></section>
-<section id="games"><div class="wrap">
+{before}<section id="games"><div class="wrap">
   <div class="sec-head"><h2>{h["our_games"]}</h2><p>{h["games_p"]}</p></div>
   <div class="games">{cards}</div>
 </div></section>
-{section(h["why_h"], tiles(h["tiles"]))}
+{section(h["why_h"], tiles(h["tiles"]))}{after}
 {section(h["learn_h"], tech_cards(lang), h["learn_p"].format(href(lang, "sudoku/how-to-play.html")))}
 <section><div class="wrap"><details class="more"><summary>{t["privacy_policies"]}</summary><ul class="policies">{policies}</ul></details></div></section>'''
     data = {'@graph': [
@@ -285,11 +324,11 @@ def home(lang):
 
 # ── Game pages ────────────────────────────────────────────────────────────
 
-def app_ld(lang, slug, app, name, genre, desc, play_live=True):
+def app_ld(lang, slug, app, name, genre, desc, play_live=True, category='GameApplication', in_language=None):
     installs = ([PLAY + app] if play_live else []) + ([f'https://apps.apple.com/app/id{IOS[slug]}'] if slug in IOS_LIVE else [])
     data = {'@type': 'MobileApplication', 'name': name, 'operatingSystem': 'Android, iOS' if slug in IOS_LIVE else 'Android',
-            'applicationCategory': 'GameApplication', 'genre': genre, 'description': desc,
-            'inLanguage': lang, 'url': SITE + href(lang, slug + '/'), 'image': f'{SITE}/img/{slug}/icon-256.webp',
+            'applicationCategory': category, **({'genre': genre} if genre else {}), 'description': desc,
+            'inLanguage': in_language or lang, 'url': SITE + href(lang, slug + '/'), 'image': f'{SITE}/img/{slug}/icon-256.webp',
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': ORG}
     if installs:
         data['installUrl'] = installs[0] if len(installs) == 1 else installs
@@ -358,6 +397,31 @@ def sky_hop(lang):
         cta(lang, 'sky-hop', 'sky_hop', g)])
     page(lang, 'sky-hop/', title=g['title'], desc=g['desc'], body=body, style='--game:#4338ca;--game-2:#db2777', policy='sky-hop',
          data=app_ld(lang, 'sky-hop', 'sky_hop', 'Sky Hop', 'Arcade', g['desc']))
+
+
+def lunar_calendar(lang):
+    t, g = TEXT[lang], lunar.TEXT[lang]
+    slug, app, name = lunar.SLUG, lunar.PACKAGE, g['name']
+    rows = ''.join(
+        f'<div class="feature"><div><h3>{h}</h3><p>{p}</p>{ticks(items)}</div>{screens([shot_name], [alt])}</div>'
+        for (h, p, items), shot_name, alt in zip(g['features'], lunar.FEATURE_SHOTS, g['alts'], strict=True))
+    body = '\n'.join([
+        f'''<section class="hero"><div class="wrap">
+  <div>
+    <div class="app-head rise"><img src="/img/{slug}/icon-256.webp" alt="{t["icon_alt"].format(name)}" width="84" height="84"><div class="meta"><b>{name}</b><br>{g["meta"]}</div></div>
+    <h1 class="rise d1">{g["h1"]}</h1>
+    <p class="lead rise d2">{g["lead"]}</p>
+    <div class="btn-row rise d2">{stores(slug, app, lang, t)}</div>
+    {facts(g["facts"])}
+  </div>
+  <div class="fan rise d1" aria-hidden="true">{screens(("month", "home", "good-days")).replace(' loading="lazy"', '')}</div>
+</div></section>''',
+        section(g['feat_h'], f'<div class="features">{rows}</div>', g['feat_p']),
+        section(g['free_h'], tiles(g['tiles'])),
+        cta(lang, slug, app, g)])
+    page(lang, slug + '/', title=g['title'], desc=g['desc'], body=body, policy=slug, preload=f'/img/{slug}/home.webp',
+         style=f'--game:{lunar.COLORS[0]};--game-2:{lunar.COLORS[1]}',
+         data=app_ld(lang, slug, app, name, None, g['desc'], category='UtilitiesApplication', in_language='vi'))
 
 
 def soon_btn(t):
@@ -518,7 +582,7 @@ def sitemap():
     """Rewrites the generated pages' entries and keeps every other <url> as it was."""
     path = ROOT / 'sitemap.xml'
     ours = {SITE + p for p, _ in PAGES}
-    old = re.findall(r'  <url><loc>(.*?)</loc><lastmod>(.*?)</lastmod></url>', path.read_text(encoding='utf-8'))
+    old = re.findall(r'<url>\s*<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>\s*</url>', path.read_text(encoding='utf-8'))
     rest = [(loc, mod) for loc, mod in old if loc not in ours]
     rows = [(SITE + p, m) for p, m in PAGES] + rest
     path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -532,6 +596,7 @@ if __name__ == '__main__':
         home(lang)
         sudoku(lang)
         sky_hop(lang)
+        lunar_calendar(lang)
         for game in GAMES:
             store_game(lang, *game)
         how_to_play(lang)
