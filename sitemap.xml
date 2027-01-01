@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://namlabs.dev/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://namlabs.dev/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/park-out/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/water-sort/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/tangle-out/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/sudoku/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/sky-hop/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/logic-puzzles/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/park-out/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/water-sort/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/tangle-out/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/tile-trio/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/sudoku/how-to-play.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/sudoku/techniques/</loc><lastmod>2026-12-06</lastmod></url>
@@ -20,12 +21,13 @@
   <url><loc>https://namlabs.dev/sudoku/techniques/x-wing.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/privacy.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/park-out/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/water-sort/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/tangle-out/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/sudoku/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/sky-hop/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/logic-puzzles/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/park-out/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/water-sort/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/vi/tangle-out/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/vi/tile-trio/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/vi/sudoku/how-to-play.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/sudoku/techniques/</loc><lastmod>2026-12-06</lastmod></url>
@@ -39,12 +41,13 @@
   <url><loc>https://namlabs.dev/vi/sudoku/techniques/x-wing.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/vi/privacy.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/ja/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/sudoku/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/sky-hop/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/logic-puzzles/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/park-out/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/water-sort/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/tangle-out/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/sudoku/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/sky-hop/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/logic-puzzles/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/park-out/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/water-sort/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://namlabs.dev/ja/tangle-out/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/ja/tile-trio/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://namlabs.dev/ja/sudoku/how-to-play.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://namlabs.dev/ja/sudoku/techniques/</loc><lastmod>2026-12-06</lastmod></url>
@@ -69,103 +72,28 @@
   <url><loc>https://namlabs.dev/water-sort/privacy-policy.html</loc><lastmod>2026-10-10</lastmod></url>
   <url><loc>https://namlabs.dev/youtube-tools/privacy-policy.html</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://namlabs.dev/youtube-tools/terms.html</loc><lastmod>2026-10-24</lastmod></url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/queue/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/cache/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/flash-sale/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/payment-idempotency/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/leaderboard/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/short-id/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/sharding/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/realtime-chat/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/likes/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/newsfeed/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/search/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/rate-limit/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-co-ban/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-pod-deployment/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-service-gateway-api/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-configmap-secret/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-storage/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-resources-hpa/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-scheduling/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-security/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-helm-gitops/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/case-studies/kubernetes-operator-debug/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://namlabs.dev/ccna/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url><loc>https://namlabs.dev/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://namlabs.dev/vi/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://namlabs.dev/ja/lunar-calendar/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/queue/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/cache/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/flash-sale/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/payment-idempotency/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/leaderboard/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/short-id/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/sharding/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/realtime-chat/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/likes/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/newsfeed/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/search/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/rate-limit/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-co-ban/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-pod-deployment/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-service-gateway-api/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-configmap-secret/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-storage/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-resources-hpa/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-scheduling/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-security/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-helm-gitops/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/case-studies/kubernetes-operator-debug/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://namlabs.dev/ccna/</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

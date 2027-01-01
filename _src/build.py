@@ -100,6 +100,34 @@ HOME_LINKS = {
 }
 
 
+def sitemap_rows():
+    xml = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+    return re.findall(r'<url>\s*<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>\s*</url>', xml)
+
+
+def keep_dates(html, out, url):
+    """Keeps a page's first publish date, and its modified date when only the footer changed."""
+    if not out.exists():
+        return html, TODAY
+    old = out.read_text(encoding='utf-8')
+
+    def date(name):
+        m = re.search(rf'"{name}": "(.*?)"', old)
+        return m and m[1]
+
+    def put(text, name, value):
+        return re.sub(rf'("{name}": ").*?"', rf'\g<1>{value}"', text) if value else text
+
+    def content(text):
+        text = re.sub(r'<footer>.*?</footer>', '', text, flags=re.S)
+        return put(put(text, 'datePublished', '-'), 'dateModified', '-')
+
+    html = put(html, 'datePublished', date('datePublished'))
+    if content(html) != content(old):
+        return html, TODAY
+    return put(html, 'dateModified', date('dateModified')), dict(sitemap_rows()).get(url, TODAY)
+
+
 def page(lang, path, *, title, desc, body, data, og='website', style='', preload=None, policy=None):
     t = TEXT[lang]
     url = SITE + href(lang, path)
@@ -186,8 +214,9 @@ def page(lang, path, *, title, desc, body, data, og='website', style='', preload
     if path == '' or path.endswith('/'):
         out = out / 'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
+    html, modified = keep_dates(html, out, SITE + href(lang, path))
     out.write_text(html, encoding='utf-8')
-    PAGES.append((href(lang, path), TODAY))
+    PAGES.append((href(lang, path), modified))
 
 
 def tiles(items):
@@ -226,9 +255,9 @@ def tech_cards(lang):
 
 # ── Home ──────────────────────────────────────────────────────────────────
 
-POLICIES = [('logic-puzzles', 'Logic Puzzles'), ('lunar-calendar', 'Lịch Vạn Niên'), ('park-out', 'Night Parking'), ('sky-hop', 'Sky Hop'),
-            ('sudoku', 'Sudoku'), ('tangle-out', 'Tangle Out'), ('tile-trio', 'Word Game Trio'),
-            ('water-sort', 'Water Sort'), ('youtube-tools', 'NamTH Video Tools')]
+POLICIES = [('logic-puzzles', 'Logic Puzzles'), ('lunar-calendar', 'Lịch Vạn Niên'), ('park-out', 'Parking Jam'), ('sky-hop', 'Sky Hop'),
+            ('sudoku', 'Sudoku'), ('tangle-out', 'Arrow Game'), ('tile-trio', 'Word Game Trio'),
+            ('water-sort', 'Water Sort Music'), ('youtube-tools', 'NamTH Video Tools')]
 
 
 def game_card(lang, slug, app, name, colors, c, live=True):
@@ -582,8 +611,7 @@ def sitemap():
     """Rewrites the generated pages' entries and keeps every other <url> as it was."""
     path = ROOT / 'sitemap.xml'
     ours = {SITE + p for p, _ in PAGES}
-    old = re.findall(r'<url>\s*<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>\s*</url>', path.read_text(encoding='utf-8'))
-    rest = [(loc, mod) for loc, mod in old if loc not in ours]
+    rest = [(loc, mod) for loc, mod in sitemap_rows() if loc not in ours]
     rows = [(SITE + p, m) for p, m in PAGES] + rest
     path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

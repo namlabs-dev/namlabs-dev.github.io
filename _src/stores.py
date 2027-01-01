@@ -13,9 +13,9 @@ PLAY_LANG = {'en': 'en-US', 'vi': 'vi-VN', 'ja': 'ja-JP'}
 # slug, Play package suffix, short name, card colours, released on Play?
 GAMES = [
     ('logic-puzzles', 'logic_puzzles', 'Logic Puzzles', ('#f97316', '#ef4444'), True),
-    ('park-out', 'park_out', 'Night Parking', ('#f59e0b', '#475569'), True),
-    ('water-sort', 'water_sort', 'Water Sort', ('#4f46e5', '#14b8a6'), True),
-    ('tangle-out', 'tangle_out', 'Tangle Out', ('#ec4899', '#8b5cf6'), True),
+    ('park-out', 'park_out', 'Parking Jam', ('#f59e0b', '#475569'), True),
+    ('water-sort', 'water_sort', 'Water Sort Music', ('#4f46e5', '#14b8a6'), True),
+    ('tangle-out', 'tangle_out', 'Arrow Game', ('#ec4899', '#8b5cf6'), True),
     ('tile-trio', 'tile_trio', 'Word Game Trio', ('#0e7490', '#f97316'), True),
 ]
 

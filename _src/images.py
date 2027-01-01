@@ -16,7 +16,7 @@ def save(src, dst, size):
 
 
 def main():
-    for slug, app, *_ in GAMES:
+    for slug, app in [('sudoku', 'sudoku'), ('sky-hop', 'sky_hop')] + [g[:2] for g in GAMES]:
         store = REPOS / app / 'store'
         icon = store / 'graphics/icon-512.png'
         if not icon.exists():

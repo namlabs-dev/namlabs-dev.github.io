@@ -222,6 +222,7 @@ main > section.hero + section { border-top: 0; }
 
 /* ── Feature tiles ── */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+@media (min-width: 1000px) { .tiles:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } }
 .tile { background: var(--card); padding: 26px 24px; }
 .tile h3 { font-size: 16px; letter-spacing: -.01em; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
 .tile h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; flex: none; background: color-mix(in srgb, var(--game) 60%, #fff); }
