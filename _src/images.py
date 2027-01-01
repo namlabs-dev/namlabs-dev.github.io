@@ -27,7 +27,11 @@ def main():
             out = ROOT / 'img' / slug / ('' if lang == 'en' else lang)
             for old in out.glob('shot-*.webp'):
                 old.unlink()
-            for png in sorted((store / f'graphics/{lang}/phone-screenshots').glob('*.png')):
+            # graphics_adult holds the newer Play screenshots of games that have them.
+            shots = store / f'graphics_adult/{lang}/phone-screenshots'
+            if not shots.is_dir():
+                shots = store / f'graphics/{lang}/phone-screenshots'
+            for png in sorted(shots.glob('*.png')):
                 save(png, out / f'shot-{png.stem}.webp', (540, 960))
         print(slug)
 

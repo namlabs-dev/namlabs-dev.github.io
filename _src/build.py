@@ -227,7 +227,7 @@ def tech_cards(lang):
 # ── Home ──────────────────────────────────────────────────────────────────
 
 POLICIES = [('logic-puzzles', 'Logic Puzzles'), ('lunar-calendar', 'Lịch Vạn Niên'), ('park-out', 'Night Parking'), ('sky-hop', 'Sky Hop'),
-            ('sudoku', 'Sudoku'), ('tangle-out', 'Tangle Out'), ('tile-trio', 'Word Trio'),
+            ('sudoku', 'Sudoku'), ('tangle-out', 'Tangle Out'), ('tile-trio', 'Word Game Trio'),
             ('water-sort', 'Water Sort'), ('youtube-tools', 'NamTH Video Tools')]
 
 

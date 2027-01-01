@@ -16,7 +16,7 @@ GAMES = [
     ('park-out', 'park_out', 'Night Parking', ('#f59e0b', '#475569'), True),
     ('water-sort', 'water_sort', 'Water Sort', ('#4f46e5', '#14b8a6'), True),
     ('tangle-out', 'tangle_out', 'Tangle Out', ('#ec4899', '#8b5cf6'), True),
-    ('tile-trio', 'tile_trio', 'Word Trio', ('#0e7490', '#f97316'), True),
+    ('tile-trio', 'tile_trio', 'Word Game Trio', ('#0e7490', '#f97316'), True),
 ]
 
 # App Store Connect app IDs (apps.apple.com/app/id<ID>), for every game on iOS.
